@@ -98,7 +98,7 @@ OpenStack Swift 드라이버는 Phase 19로 계획만 잡혀 있고 아직 코�
 
 ## 요구 사항
 
-- Go 1.27.5 이상이 필요합니다.
+- Go 1.26 이상이 필요합니다.
 - 웹 UI를 빌드하려면 Node.js와 npm이 필요합니다.
 - 데스크톱 앱을 빌드하려면 `wails` CLI가 필요합니다.
 - 통합 테스트(`make test-integration`)는 Docker로 MinIO, RustFS, Azurite, fake-gcs-server를 띄웁니다.
