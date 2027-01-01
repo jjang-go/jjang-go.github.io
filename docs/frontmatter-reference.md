@@ -213,9 +213,9 @@ aiTools:
 
 ```yaml
 play:
-  src: /games/star-hopper/index.html
+  src: /games/my-game/index.html
   aspect: 16 / 9
-  controls: 스페이스로 도약, 방향키로 조종, P로 일시정지
+  controls: 방향키로 이동, 스페이스 바로 점프, P 키로 일시정지
   touch: true
 ```
 
@@ -242,7 +242,7 @@ play:
 
 | 값 | 결과 |
 | --- | --- |
-| `/games/star-hopper/index.html` | 통과합니다. |
+| `/games/my-game/index.html` | 통과합니다. |
 | `/games/my-game/Build/web/game.html` | 통과합니다. |
 | `games/my-game/index.html` | 거부됩니다. `/` 로 시작하지 않습니다. |
 | `/games/My-Game/index.html` | 거부됩니다. slug 에 대문자가 있습니다. |
@@ -263,7 +263,12 @@ play:
 aspect: "9 / 16"   # 세로형 게임
 ```
 
-저장소의 스타 호퍼는 `16 / 9`, 글리프 매치는 `4 / 3` 을 씁니다.
+| 값 | 읽은 결과 |
+| --- | --- |
+| `16 / 9` | 가로 16, 세로 9 입니다. |
+| `4/3` | 가로 4, 세로 3 입니다. |
+| `1.5` | 가로 1.5, 세로 1 입니다. |
+| `16:9` | 읽을 수 없으므로 `16 / 9` 로 처리됩니다. |
 
 ### `play.controls`
 
@@ -339,12 +344,12 @@ aiTools:
 
 ### 게임 글
 
-저장소에 들어 있는 `src/content/projects/star-hopper/index.md` 의 머리말입니다.
+설명을 위해 지어낸 게임(`space-runner`)의 머리말이며, 이 게임은 저장소에 들어 있지 않습니다. 글은 `src/content/projects/space-runner/index.md` 에, 게임 파일은 `public/games/space-runner/` 에 있다고 가정합니다.
 
 ```yaml
 ---
-title: 스타 호퍼
-summary: 떠다니는 빛 구슬 사이를 도약하며 에너지를 모으는 캔버스 액션 게임입니다. 구슬이 무너지기 전에 다음 구슬로 뛰어넘으세요.
+title: 스페이스 러너
+summary: 우주선을 몰아 운석을 피하며 가장 멀리 날아가는 캔버스 액션 게임입니다. 한 판이 1분 안팎으로 끝납니다.
 category: game
 tags:
   - 액션
@@ -352,21 +357,22 @@ tags:
   - HTML5
   - 키보드
   - 터치
-date: 2026-12-31
+date: 2027-01-01
 featured: true
 draft: false
-cover: ./cover.svg
+cover: ./cover.png
 screenshots:
-  - src: ./shot-1.svg
-    caption: 구슬에서 도약해 다음 구슬로 날아가는 장면. 초록 결정은 점수와 에너지를 줍니다.
-  - src: ./shot-2.svg
-    caption: 내려앉은 구슬은 서서히 무너집니다. 점선이 가리키는 방향을 보고 도약할 순간을 고르세요.
+  - src: ./screenshot-1.png
+    caption: 운석 사이를 빠져나가는 장면. 오른쪽 위에 지금까지 날아간 거리가 표시됩니다.
+  - src: ./screenshot-2.png
+    caption: 한 판이 끝난 뒤의 결과 화면. 이번 기록과 최고 기록을 함께 보여 줍니다.
+github: https://github.com/<사용자명>/<저장소명>
 aiTools:
   - Claude Code
 play:
-  src: /games/star-hopper/index.html
+  src: /games/space-runner/index.html
   aspect: 16 / 9
-  controls: 스페이스(또는 화면 터치)로 도약, 방향키·WASD로 구슬 위 회전 방향과 비행 중 조종, P로 일시정지. 터치에서는 화면을 누르고 있으면 그쪽으로 날아갑니다.
+  controls: 방향키로 이동, 스페이스 바로 점프, R 키로 다시 시작. 터치에서는 화면을 누른 채 끌어 이동합니다.
   touch: true
 ---
 ```

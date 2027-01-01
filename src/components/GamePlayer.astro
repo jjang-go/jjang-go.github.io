@@ -8,7 +8,7 @@ interface Props {
   title: string;
   cover: ImageMetadata;
   play: {
-    /** Path under public/, e.g. "/games/star-hopper/index.html". */
+    /** Path under public/, e.g. "/games/my-game/index.html". */
     src: string;
     /** CSS aspect-ratio value, e.g. "16 / 9". */
     aspect: string;
@@ -43,6 +43,7 @@ const stageStyle = `--player-aspect: ${ratio.width} / ${ratio.height}; --player-
   data-game-player
   data-src={withBase(play.src)}
   data-title={frameTitle}
+  data-orientation={ratio.width >= ratio.height ? 'landscape' : 'portrait'}
   data-state="idle"
 >
   <div class="player__shell" data-player-shell tabindex="-1">
@@ -377,6 +378,22 @@ const stageStyle = `--player-aspect: ${ratio.width} / ${ratio.height}; --player-
   .player__shell:fullscreen .player__bar,
   .player__shell:global(.is-expanded) .player__bar {
     flex: none;
+  }
+
+  /*
+   * A landscape game on a phone held upright would shrink to a thin strip, so in
+   * fullscreen the frame takes the whole screen instead and the game lays itself
+   * out for the tall viewport (it receives a resize event).
+   */
+  @media (orientation: portrait) and (max-width: 600px) {
+    .player[data-orientation='landscape'] .player__shell:fullscreen .player__stage,
+    .player[data-orientation='landscape'] .player__shell:global(.is-expanded) .player__stage {
+      flex: 1 1 auto;
+      width: 100vw;
+      min-height: 0;
+      margin-block: 0;
+      aspect-ratio: auto;
+    }
   }
 
   /* ----- Info below the player ----- */

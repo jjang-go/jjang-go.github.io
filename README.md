@@ -65,12 +65,9 @@ npm run new -- --help   # 새 글 뼈대 만들기 사용법
 └── .github/workflows/deploy.yml   GitHub Pages 배포 워크플로
 ```
 
-현재 저장소에는 실제로 플레이할 수 있는 게임 두 개가 들어 있습니다. 새 글을 쓸 때 동작하는 예시로 참고할 수 있습니다.
+이 사이트에는 샘플 콘텐츠가 들어 있지 않습니다. `src/content/projects/` 와 `public/games/` 에는 실제로 공개하는 프로젝트만 두며, 프로젝트는 하나씩 직접 추가합니다. 글이 하나도 없어도 빌드는 통과하고, 홈 화면에는 "아직 등록된 프로젝트가 없습니다."라는 안내가 표시됩니다.
 
-| 프로젝트 | 글 | 게임 파일 |
-| --- | --- | --- |
-| 스타 호퍼 | `src/content/projects/star-hopper/` | `public/games/star-hopper/` |
-| 글리프 매치 | `src/content/projects/glyph-match/` | `public/games/glyph-match/` |
+참고할 예시가 필요하면 `npm run new` 로 뼈대를 만들어 봅니다. 게임이 아닌 글의 전체 예시는 [docs/writing-guide.md](docs/writing-guide.md#전체-예시)에, 게임의 코드 예시는 [docs/adding-games.md](docs/adding-games.md)에 문서 안에 그대로 실려 있습니다.
 
 ## 하려는 일별 문서 안내
 

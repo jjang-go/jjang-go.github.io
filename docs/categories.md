@@ -124,10 +124,10 @@
 4. 문서에 적힌 id 를 고칩니다. 고칠 곳은 이 문서의 ["현재 카테고리"](#현재-카테고리) 표, [writing-guide.md](writing-guide.md#2단계-카테고리-고르기)의 2단계 표, [frontmatter-reference.md](frontmatter-reference.md#category)의 `category` 값 목록과 오류 메시지 예시입니다. 명령 예시에 그 id 가 쓰였다면 함께 고칩니다.
 5. `game` 의 id 를 바꾸는 경우에는 아래 ["game 카테고리는 특별합니다"](#game-카테고리는-특별합니다)의 세 곳도 함께 고칩니다.
 
-2번을 빠뜨려 글을 고치지 않으면 빌드가 멈춥니다. 예를 들어 `game` 을 `games` 로 바꾸고 글을 그대로 두면 다음 오류가 나옵니다. 이 저장소에 들어 있는 글이 게임 두 개뿐이어서 `game` 을 예로 들었습니다. 다른 id 를 바꿨다면 `expected one of` 뒤의 목록에 새 id 가 나타나고, 글 이름 자리에는 이전 id 를 쓰는 글의 slug 가 나옵니다.
+2번을 빠뜨려 글을 고치지 않으면 빌드가 멈춥니다. 예를 들어 `game` 을 `games` 로 바꾸고 `category: game` 인 글 `my-game` 을 그대로 두면 다음 오류가 나옵니다. `my-game` 은 설명을 위해 지어낸 slug 이고, 실제로는 이전 id 를 쓰는 글의 slug 가 그 자리에 나옵니다. 다른 id 를 바꿨다면 `expected one of` 뒤의 목록에 새 id 가 나타납니다.
 
 ```text
-[InvalidContentEntryDataError] projects → star-hopper data does not match collection schema.
+[InvalidContentEntryDataError] projects → my-game data does not match collection schema.
 
   category: Invalid option: expected one of "games"|"web-app"|"agent"|"automation"|"cli-tool"|"data-ml"|"creative"|"etc"
 ```

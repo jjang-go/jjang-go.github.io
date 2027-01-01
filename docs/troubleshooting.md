@@ -140,7 +140,7 @@ npm run build    # 실제 배포와 같은 빌드
 | 로컬에서는 되는데 배포 후 깨집니다. | 절대 경로를 쓰고 있거나, 파일 이름의 대소문자가 다르거나, 게임 폴더를 커밋하지 않았습니다. | `git status` 로 `public/games/<slug>/` 가 커밋되었는지 확인하고, 경로와 대소문자를 맞춥니다. |
 | 글은 `draft: true` 인데 게임 파일이 `/games/<slug>/index.html` 로 열립니다. | `public/` 의 파일은 `draft` 와 상관없이 항상 배포됩니다. | 공개하면 안 되는 빌드는 커밋하지 않습니다. |
 
-제약의 전체 목록은 [adding-games.md](adding-games.md#3단계-격리-실행sandbox-제약-이해하기)에 있습니다. 동작하는 예시는 `public/games/star-hopper/` 와 `public/games/glyph-match/` 입니다.
+제약의 전체 목록은 [adding-games.md](adding-games.md#3단계-격리-실행sandbox-제약-이해하기)에 있습니다. 제약을 지킨 코드 예시는 같은 문서의 3단계와 [4단계](adding-games.md#4단계-키-입력과-터치-처리하기)에 있습니다.
 
 ## 카테고리를 바꾼 뒤의 오류
 

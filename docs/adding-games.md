@@ -15,19 +15,24 @@
 - [6단계: 글 내용 채우기](#6단계-글-내용-채우기)
 - [7단계: 로컬에서 확인하기](#7단계-로컬에서-확인하기)
 - [8단계: 공개하기](#8단계-공개하기)
+- [다른 저장소의 게임 가져오기](#다른-저장소의-게임-가져오기)
 - [게임 엔진별 내보내기 참고](#게임-엔진별-내보내기-참고)
 - [공개 전 점검 목록](#공개-전-점검-목록)
 
 ## 동작하는 예시
 
-저장소에는 실제로 플레이할 수 있는 게임이 두 개 들어 있습니다. 새 게임을 만들 때 파일 구성과 코드 작성 방식을 그대로 참고할 수 있습니다.
+이 사이트에는 샘플 게임이 들어 있지 않습니다. `src/content/projects/` 와 `public/games/` 에는 실제로 공개하는 프로젝트만 있으므로, 이 문서는 저장소의 특정 게임에 기대지 않고 필요한 코드를 문서 안에 그대로 싣습니다.
 
-| 게임 | 글 | 게임 파일 | 참고할 점 |
-| --- | --- | --- | --- |
-| 스타 호퍼 | `src/content/projects/star-hopper/index.md` | `public/games/star-hopper/` (`index.html`, `style.css`, `sim.js`, `game.js`) | 캔버스 게임입니다. 화면 비율 `16 / 9`, `resize` 대응, 키보드와 터치 입력, 실패해도 멈추지 않는 최고 기록 저장을 볼 수 있습니다. |
-| 글리프 매치 | `src/content/projects/glyph-match/index.md` | `public/games/glyph-match/` (`index.html`, `style.css`, `logic.js`, `game.js`) | 캔버스 없이 DOM 과 CSS 로 만든 퍼즐입니다. 화면 비율 `4 / 3`, 버튼 기반 조작, 진행 상황 저장을 볼 수 있습니다. |
+동작하는 예시가 필요하면 [1단계](#1단계-글-뼈대-만들기)의 명령으로 뼈대를 만듭니다. 이때 생기는 `public/games/<slug>/index.html` 은 한 파일로 된 자리 표시용 캔버스 게임이며, 다음 내용을 그대로 참고할 수 있습니다.
 
-두 게임 모두 라이브러리와 외부 요청 없이 일반 `<script src>` 만 사용하므로 아래의 교차 출처(CORS) 제약을 받지 않습니다.
+- 캔버스를 iframe 크기에 맞추고 `resize` 이벤트에 대응하는 방법
+- 방향키 입력에서 `event.preventDefault()` 를 호출하는 방법
+- `pointerdown`, `pointermove`, `pointerup` 으로 마우스와 터치를 함께 처리하고 캔버스에 `touch-action: none` 을 지정하는 방법
+- 창이 포커스를 잃었을 때(`blur`) 눌린 키 상태를 초기화하는 방법
+
+실제로 공개된 게임 글을 보고 싶으면 `src/content/projects/cloud-dash/index.md` 와 `public/games/cloud-dash/index.html` 을 참고합니다. 다른 저장소에서 가져온 한 파일짜리 빌드를 등록한 예입니다. 다만 공개 프로젝트는 언제든 바뀔 수 있으므로, 이 문서의 설명은 그 글에 기대지 않습니다.
+
+이 문서의 명령과 경로에 나오는 `space-runner`, `my-game` 은 설명을 위해 지어낸 slug 이며 저장소에 들어 있지 않습니다.
 
 ## 1단계: 글 뼈대 만들기
 
@@ -83,7 +88,7 @@ public/games/space-runner/
 4. **파일 크기를 확인합니다.** GitHub 는 100MB 가 넘는 파일을 받지 않고, GitHub Pages 사이트 전체는 1GB 이하여야 합니다. 큰 소리·영상 파일은 압축합니다.
 5. **공개하면 안 되는 파일은 넣지 않습니다.** 이 폴더의 파일은 글이 `draft: true` 여도 항상 배포됩니다. 소스 맵, 원본 에셋, 키가 든 설정 파일이 섞여 있지 않은지 확인합니다.
 
-검색 엔진이 게임 파일만 따로 색인하지 않게 하려면 이 저장소에 들어 있는 두 게임처럼 `index.html` 의 `<head>` 에 다음 줄을 넣습니다.
+검색 엔진이 게임 파일만 따로 색인하지 않게 하려면 `index.html` 의 `<head>` 에 다음 줄을 넣습니다. 1단계에서 만들어지는 자리 표시용 `index.html` 에는 이 줄이 들어 있지 않으므로 직접 넣어야 합니다.
 
 ```html
 <meta name="robots" content="noindex" />
@@ -91,7 +96,7 @@ public/games/space-runner/
 
 ## 3단계: 격리 실행(sandbox) 제약 이해하기
 
-게임은 보안을 위해 `sandbox="allow-scripts allow-pointer-lock"` 이 지정된 iframe 안에서 실행됩니다(`src/scripts/game-player.ts`). `allow-same-origin` 이 없으므로 게임은 사이트와 다른 출처로 취급되고, 쇼케이스 페이지나 다른 게임의 데이터에 접근할 수 없습니다. iframe 에는 `allow="autoplay; gamepad"` 도 지정되어 있어 소리 자동 재생과 게임패드 입력은 허용됩니다.
+게임은 보안을 위해 `sandbox="allow-scripts allow-pointer-lock"` 이 지정된 iframe 안에서 실행됩니다(`src/scripts/game-player.ts`). `allow-same-origin` 이 없으므로 게임은 사이트와 다른 출처로 취급되고, 쇼케이스 페이지나 다른 게임의 데이터에 접근할 수 없습니다. iframe 에는 `allow="autoplay; gamepad; fullscreen"` 도 지정되어 있어 소리 자동 재생, 게임패드 입력, 게임 자체의 전체 화면 전환은 허용됩니다.
 
 그 대가로 다음 제약이 있습니다.
 
@@ -102,21 +107,32 @@ public/games/space-runner/
 | `alert`, `confirm`, `prompt` | 무시됩니다. | 게임 화면 안에 직접 그립니다. |
 | 새 창·팝업, 외부 링크 이동 | 차단됩니다. | 링크는 머리말의 `github`, `demo` 로 제공합니다. |
 | 폼 제출, 파일 다운로드 | 차단됩니다. | 사용하지 않습니다. |
-| 게임 내부의 전체 화면 버튼 | 동작하지 않습니다. | 플레이어의 전체 화면 버튼을 사용합니다. |
+| 게임 내부의 전체 화면 버튼 | 동작합니다. 플레이어가 이미 전체 화면인 상태에서 누르면 플레이어의 전체 화면으로 되돌아갑니다. | 그대로 두어도 되며, 플레이어의 전체 화면 버튼과 함께 쓸 수 있습니다. |
 | 소리 자동 재생 | 브라우저가 막을 수 있습니다. | 게임 안에서 첫 클릭·키 입력 뒤에 오디오를 시작합니다. |
 | `fetch`, `XMLHttpRequest`, `<script type="module">` | 교차 출처 요청으로 처리됩니다. | 아래 설명을 참고합니다. |
 
-저장 기능은 다음처럼 감싸 두면 어디서 실행하든 안전합니다. `public/games/star-hopper/game.js` 의 `loadBest`, `saveBest` 가 이 방식으로 작성되어 있습니다.
+저장 기능은 다음처럼 읽기와 쓰기를 모두 감싸 두면 어디서 실행하든 안전합니다. 저장 키(`my-game-best`)에는 게임마다 다른 이름을 씁니다.
 
 ```js
+var BEST_KEY = 'my-game-best';
 var memoryBest = 0;
+
+function loadBest() {
+  try {
+    var stored = Number(window.localStorage.getItem(BEST_KEY));
+    if (Number.isFinite(stored) && stored > memoryBest) memoryBest = stored;
+  } catch (err) {
+    // 격리된 iframe 에서는 localStorage 를 읽을 수 없으므로 메모리 값을 그대로 씁니다.
+  }
+  return memoryBest;
+}
 
 function saveBest(value) {
   memoryBest = value;
   try {
-    window.localStorage.setItem('best-score', String(value));
+    window.localStorage.setItem(BEST_KEY, String(value));
   } catch (err) {
-    // 격리된 iframe 에서는 localStorage 를 쓸 수 없으므로 메모리 값만 유지합니다.
+    // 격리된 iframe 에서는 localStorage 에 쓸 수 없으므로 메모리 값만 유지합니다.
   }
 }
 ```
@@ -138,15 +154,51 @@ function saveBest(value) {
 
 - "플레이 시작"을 누르면 키보드 포커스가 게임으로 넘어갑니다. 게임은 `window` 나 `document` 에서 키 이벤트를 받도록 만듭니다.
 - 방향키와 스페이스 바는 게임 안에서 `event.preventDefault()` 를 호출합니다. 플레이어도 플레이 중에는 방향키, 스페이스, Page Up/Down, Home, End 로 바깥 페이지가 스크롤되지 않게 막지만, 게임 쪽에서도 막아 두는 것이 안전합니다.
-- `Ctrl`, `Alt`, `Cmd` 와 함께 누른 키는 브라우저 단축키이므로 게임이 가로채지 않게 합니다. 스타 호퍼의 `keydown` 처리기가 이렇게 되어 있습니다.
+- `Ctrl`, `Alt`, `Cmd` 와 함께 누른 키는 브라우저 단축키이므로 게임이 가로채지 않게 합니다.
 - `Esc` 는 브라우저가 전체 화면을 해제하는 데 씁니다. 일시정지 같은 기능에는 다른 키(`P` 등)도 함께 배정합니다.
 - 방문자가 게임 바깥을 누르면 플레이어의 상태 표시가 "게임 화면을 클릭하면 조작할 수 있습니다"로 바뀌고, 게임 화면을 다시 누르면 입력이 돌아옵니다. 창이 포커스를 잃었을 때(`blur`) 눌린 키 상태를 초기화하거나 게임을 일시정지하면 키가 눌린 채로 남는 문제를 막을 수 있습니다.
+
+위 규칙을 모두 지킨 키 입력 처리는 다음과 같습니다.
+
+```js
+var GAME_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '];
+var pressed = {};
+
+window.addEventListener('keydown', function (event) {
+  // Ctrl, Alt, Cmd 와 함께 누른 키는 브라우저 단축키이므로 건드리지 않습니다.
+  if (event.ctrlKey || event.altKey || event.metaKey) return;
+  if (GAME_KEYS.indexOf(event.key) === -1) return;
+  event.preventDefault(); // 바깥 페이지가 스크롤되지 않게 합니다.
+  pressed[event.key] = true;
+});
+
+window.addEventListener('keyup', function (event) {
+  pressed[event.key] = false;
+});
+
+// 포커스를 잃으면 keyup 을 받지 못하므로 눌린 키를 모두 해제합니다.
+window.addEventListener('blur', function () {
+  pressed = {};
+});
+```
 
 **터치**
 
 - 터치로 플레이할 수 있다면 머리말에 `play.touch: true` 를 적습니다. 이 값은 플레이어 아래의 안내 문장만 바꾸며, 터치 입력 자체는 게임이 직접 처리해야 합니다.
-- 캔버스에는 CSS 로 `touch-action: none` 을 지정해 화면이 함께 스크롤되거나 확대되지 않게 합니다. 버튼 위주의 게임이라면 글리프 매치처럼 `touch-action: manipulation` 을 씁니다.
+- 캔버스에는 CSS 로 `touch-action: none` 을 지정해 화면이 함께 스크롤되거나 확대되지 않게 합니다. 캔버스 없이 버튼으로 조작하는 게임이라면 버튼에 `touch-action: manipulation` 을 지정해 두 번 눌러 확대되는 동작만 막습니다.
 - 마우스와 터치를 한 번에 다루려면 `pointerdown`, `pointermove`, `pointerup` 이벤트를 씁니다.
+
+```css
+/* 캔버스 게임: 드래그해도 화면이 스크롤되거나 확대되지 않습니다. */
+canvas {
+  touch-action: none;
+}
+
+/* 버튼으로 조작하는 게임: 누르기는 그대로 두고 두 번 눌러 확대되는 동작만 막습니다. */
+button {
+  touch-action: manipulation;
+}
+```
 
 **화면 크기**
 
@@ -176,6 +228,7 @@ play:
 - `play.src` 의 형식이 틀리면 `play.src must be a path like "/games/<slug>/index.html" under public/` 오류가 납니다.
 - `play.aspect` 는 `16 / 9`, `4/3`, `1.5` 형태만 읽습니다. `16:9` 처럼 읽을 수 없는 값은 오류 없이 `16 / 9` 로 처리됩니다.
 - 검증은 `play.src` 의 형식만 확인합니다. 파일이 실제로 있는지는 7단계에서 직접 확인해야 합니다.
+- 폭 600px 이하의 휴대전화를 세로로 들고 플레이어를 전체 화면으로 바꾸면, 가로형 게임(`play.aspect` 가 1보다 큰 게임)은 `play.aspect` 를 유지하지 않고 화면 전체를 채웁니다. 게임이 `resize` 에 맞춰 화면을 다시 그리면 문제가 없지만, 고정 크기 캔버스를 늘려서 표시하는 게임은 이 상태에서 화면이 찌그러질 수 있습니다.
 
 항목별 정확한 규칙은 [frontmatter-reference.md의 play](frontmatter-reference.md#play)에 있습니다.
 
@@ -192,7 +245,28 @@ play:
 게임 글에서 다른 점은 두 가지입니다.
 
 - **표지**: `play` 가 있는 글은 표지가 플레이어의 대기 화면으로 쓰입니다. 표지에는 실제 게임 화면을 넣는 것이 좋습니다.
-- **본문 제목**: 스크립트가 만든 뼈대의 두 번째 제목은 `## 사용법` 입니다. 이 저장소에 들어 있는 두 게임처럼 `## 조작법` 으로 바꿔 `## 소개`, `## 조작법`, `## 만든 과정` 으로 구성하는 것을 권장합니다. 조작법은 키보드와 터치를 나눈 표로 적으면 읽기 쉽습니다. `src/content/projects/star-hopper/index.md` 를 예시로 참고할 수 있습니다.
+- **본문 제목**: 스크립트가 만든 뼈대의 두 번째 제목은 `## 사용법` 입니다. 이 제목을 `## 조작법` 으로 바꿔 `## 소개`, `## 조작법`, `## 만든 과정` 으로 구성하는 것을 권장합니다. 조작법은 키보드와 터치를 나눈 표로 적으면 읽기 쉽습니다.
+
+다음은 이 구성으로 쓴 본문의 예시입니다. 게임 내용은 설명을 위해 지어낸 것입니다.
+
+```md
+## 소개
+
+우주선을 몰아 운석을 피하며 가장 멀리 날아가는 게임입니다. 한 판이 1분 안팎으로 끝나서 짧게 즐기기 좋습니다.
+
+## 조작법
+
+| 동작 | 키보드 | 터치 |
+| --- | --- | --- |
+| 이동 | 방향키 | 화면을 누른 채 끌기 |
+| 점프 | 스페이스 바 | 화면을 짧게 누르기 |
+| 다시 시작 | R | 결과 화면의 "다시 하기" 버튼 |
+
+## 만든 과정
+
+1. 규칙과 조작을 문장으로 정리한 뒤 AI 도구에 캔버스 게임의 뼈대를 맡겼습니다.
+2. 운석이 나오는 간격과 속도는 직접 플레이하면서 값을 조정했습니다.
+```
 
 ## 7단계: 로컬에서 확인하기
 
@@ -247,6 +321,28 @@ npm run preview
 git rm -r src/content/projects/space-runner public/games/space-runner
 ```
 
+## 다른 저장소의 게임 가져오기
+
+게임을 별도의 저장소에서 개발하고 있다면, 그 저장소의 **정적 빌드 결과물**만 이 저장소로 복사합니다. 소스 코드, 빌드 도구, 서버 코드는 가져오지 않습니다.
+
+1. 게임 저장소에서 브라우저로 바로 열 수 있는 빌드를 만들거나, 저장소에 이미 들어 있는 빌드 파일을 찾습니다.
+2. [1단계](#1단계-글-뼈대-만들기)의 명령으로 뼈대를 만든 뒤, 빌드 결과물을 `public/games/<slug>/` 에 복사합니다. 진입 파일의 이름은 `index.html` 로 둡니다. 빌드의 진입 파일 이름이 다르면 복사하면서 이름을 바꿉니다.
+
+   ```bash
+   cp <게임 저장소>/build/MyGame.html public/games/my-game/index.html
+   ```
+
+3. HTML 한 파일에 스크립트, 스타일, 에셋이 모두 들어 있는 단일 파일 빌드는 고치지 않고 그대로 쓸 수 있습니다. 파일이 여러 개인 빌드는 폴더 구조를 유지한 채 통째로 복사하고, [2단계](#2단계-게임-파일-넣기)의 규칙(상대 경로, 외부 요청 없음)을 지키는지 확인합니다.
+4. 글의 머리말 `github` 에 게임 저장소의 주소를 적습니다. 상세 페이지에 저장소로 가는 버튼이 생기고, 이 빌드가 어디에서 왔는지도 기록으로 남습니다.
+
+   ```yaml
+   github: https://github.com/<사용자명>/<게임 저장소명>
+   ```
+
+5. [7단계](#7단계-로컬에서-확인하기)대로 상세 페이지의 플레이어에서 확인합니다. 게임이 자체 서버를 필요로 하는 기능(온라인 대전 등)을 갖고 있다면 그 기능은 이 사이트에서 동작하지 않으므로, 서버 없이 되는 범위를 본문에 적어 둡니다.
+
+복사한 파일은 게임 저장소와 자동으로 연결되지 않습니다. **게임 저장소에서 새 버전을 내면 빌드 결과물을 다시 복사해 커밋해야** 사이트에 반영됩니다. 어느 버전을 올렸는지 나중에 알 수 있도록 글의 본문이나 커밋 메시지에 버전을 적어 두는 것이 좋습니다.
+
 ## 게임 엔진별 내보내기 참고
 
 엔진이 만든 빌드는 구조가 복잡하므로, 넣은 뒤 상세 페이지의 플레이어에서 반드시 직접 실행해 확인하십시오. 아래는 자주 걸리는 지점입니다.
@@ -262,7 +358,7 @@ git rm -r src/content/projects/space-runner public/games/space-runner
 - **Build Settings → WebGL** 로 빌드하면 `index.html`, `Build/`, `TemplateData/` 가 나옵니다. 이 셋을 모두 `public/games/<slug>/` 에 복사합니다.
 - **압축 설정**: GitHub Pages 는 `Content-Encoding` 헤더를 설정할 수 없습니다. *Player Settings → Publishing Settings* 에서 **Compression Format 을 Disabled** 로 하거나, Gzip/Brotli 를 쓰려면 **Decompression Fallback** 을 켭니다. 그러지 않으면 로딩 단계에서 멈춥니다.
 - **저장**: `PlayerPrefs` 와 Unity 의 데이터 캐시는 IndexedDB 를 사용합니다. 격리된 iframe 에서는 IndexedDB 를 쓸 수 없으므로 저장 내용이 유지되지 않습니다. 저장에 실패해도 게임이 진행되는지 확인합니다.
-- **전체 화면**: 기본 템플릿의 전체 화면 버튼은 동작하지 않습니다. 플레이어의 전체 화면 버튼을 쓰거나 템플릿에서 버튼을 숨깁니다.
+- **전체 화면**: 기본 템플릿의 전체 화면 버튼과 플레이어의 전체 화면 버튼을 모두 쓸 수 있습니다.
 - **에셋 로딩**: Unity 로더는 `fetch` 로 `.data`, `.wasm` 파일을 받습니다. 위의 ["`fetch` 와 모듈 스크립트"](#fetch-와-모듈-스크립트) 설명이 그대로 적용됩니다.
 - `play.aspect` 는 빌드 해상도에 맞춥니다. 예를 들어 960×600 이면 `"16 / 10"` 으로 적습니다.
 

@@ -2,6 +2,8 @@
 
 AI 쇼케이스(<https://jjang-go.github.io/>)에 글을 쓰고 사이트를 운영하는 데 필요한 문서입니다. 설치와 명령어 요약은 저장소 최상위의 [README](../README.md)에 있습니다.
 
+이 사이트에는 샘플 콘텐츠가 들어 있지 않습니다. 문서의 예시는 모두 문서 안에 실려 있으며, `my-game`, `space-runner`, `todo-cli` 같은 이름은 설명을 위해 지어낸 것입니다.
+
 ## 문서 목록
 
 | 문서 | 내용 |
@@ -41,4 +43,5 @@ AI 쇼케이스(<https://jjang-go.github.io/>)에 글을 쓰고 사이트를 운
 | 공개 전 점검 목록 | [writing-guide.md의 "좋은 글을 위한 점검 목록"](writing-guide.md#좋은-글을-위한-점검-목록) |
 | `play` 항목 쓰는 법 | [frontmatter-reference.md의 "play"](frontmatter-reference.md#play) |
 | 게임에서 쓸 수 없는 브라우저 기능 | [adding-games.md의 "격리 실행 제약"](adding-games.md#3단계-격리-실행sandbox-제약-이해하기) |
-| 동작하는 예시 | `src/content/projects/star-hopper/`, `src/content/projects/glyph-match/` 와 `public/games/` 의 같은 이름 폴더 |
+| 동작하는 게임 뼈대 | [adding-games.md의 "동작하는 예시"](adding-games.md#동작하는-예시) |
+| 다른 저장소에서 만든 게임을 올리는 법 | [adding-games.md의 "다른 저장소의 게임 가져오기"](adding-games.md#다른-저장소의-게임-가져오기) |

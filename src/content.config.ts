@@ -48,7 +48,7 @@ const projects = defineCollection({
         demo: webUrl.optional(),
         /** e.g. ["Claude Code"] */
         aiTools: z.array(z.string()).default([]),
-        /** Playable HTML5 bundle served from public/, e.g. "/games/star-hopper/index.html" */
+        /** Playable HTML5 bundle served from public/, e.g. "/games/my-game/index.html" */
         play: z
           .object({
             src: z.string().regex(PLAY_SRC_PATTERN, {

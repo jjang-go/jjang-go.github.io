@@ -4,6 +4,8 @@
  * The iframe is sandboxed WITHOUT allow-same-origin, so the game runs in an opaque
  * origin and this script never reaches into it. Everything here works from the outside:
  * focus hand-off, parent scroll prevention, restart (fresh iframe) and fullscreen.
+ * The iframe's `allow` list includes "fullscreen" so a game's own fullscreen button
+ * works too; that grants no access to this page.
  *
  * DOM contract inside [data-game-player] (data-src, data-title):
  *   [data-player-shell]       element that goes fullscreen (stage + toolbar)
@@ -124,7 +126,9 @@ function initGamePlayer(root: HTMLElement): void {
     next.title = frameTitle;
     // The sandbox must be in place before the document starts loading.
     next.setAttribute('sandbox', SANDBOX);
-    next.setAttribute('allow', 'autoplay; gamepad');
+    // "fullscreen" lets a game's own fullscreen button work. The sandbox still
+    // withholds allow-same-origin, so the game stays in an opaque origin.
+    next.setAttribute('allow', 'autoplay; gamepad; fullscreen');
     next.setAttribute('referrerpolicy', 'no-referrer');
     next.addEventListener('load', () => {
       if (frame !== next) return;
@@ -239,8 +243,19 @@ function initGamePlayer(root: HTMLElement): void {
     focusFrame();
   });
 
+  // A game may have its own fullscreen button (the iframe allows "fullscreen").
+  // Used while the player is already fullscreen, it would stack the iframe on top
+  // of the shell and hide the toolbar, so that extra level is left again at once.
+  let shellWasFullscreen = false;
+
   for (const eventName of ['fullscreenchange', 'webkitfullscreenchange']) {
     document.addEventListener(eventName, () => {
+      const current = nativeFullscreenElement();
+      if (frame && current === frame && shellWasFullscreen) {
+        void exitFullscreen();
+        return;
+      }
+      shellWasFullscreen = current === shellEl;
       renderFullscreen();
       if (active) focusFrame();
     });

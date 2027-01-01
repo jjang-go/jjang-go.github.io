@@ -198,7 +198,7 @@ SITE_URL=https://<사용자명>.github.io BASE_PATH=/<저장소명> npm run prev
 | 로컬 (`npm run dev`, `npm run preview`) | `astro.config.mjs` 의 `server.headers` 가 모든 응답에 `Access-Control-Allow-Origin: *` 를 붙입니다. 할 일이 없습니다. 이 설정은 로컬 서버에만 적용되며 배포 결과에는 영향이 없습니다. |
 | Vercel, Netlify, Cloudflare Pages 등 | 직접 추가해야 합니다. |
 
-일반 `<script src>` 와 이미지 태그만 쓰는 게임은 이 헤더가 필요 없습니다. 저장소에 들어 있는 스타 호퍼와 글리프 매치가 그런 게임입니다.
+일반 `<script src>` 와 이미지 태그만 쓰는 게임은 이 헤더가 필요 없습니다. 모든 코드와 에셋을 `index.html` 한 파일에 넣은 게임도 마찬가지입니다.
 
 **Netlify, Cloudflare Pages** — `public/_headers` 파일을 만듭니다.
 
