@@ -63,4 +63,7 @@ export const routes = {
   about: (): string => withBase('/about/'),
   category: (id: string): string => withBase(`/category/${id}/`),
   project: (slug: string): string => withBase(`/projects/${slug}/`),
+  // Static pages under public/, published by the resume repository's CI.
+  resume: (): string => withBase('/resume/'),
+  portfolio: (): string => withBase('/portfolio/'),
 } as const;

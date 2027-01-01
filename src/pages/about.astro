@@ -204,6 +204,10 @@ const steps = [
         프로젝트 둘러보기
         <Icon name="arrow-right" size={18} />
       </a>
+      <div class="about__cta-docs">
+        <a class="btn" href={routes.resume()}>이력서 보기</a>
+        <a class="btn" href={routes.portfolio()}>포트폴리오 보기</a>
+      </div>
     </div>
   </div>
 </BaseLayout>
@@ -407,9 +411,21 @@ const steps = [
   }
 
   .about__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
     margin-top: var(--space-8);
     padding-top: var(--space-6);
     border-top: 1px solid var(--color-border);
+  }
+
+  .about__cta-docs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-left: auto;
   }
 
   @media (max-width: 480px) {
