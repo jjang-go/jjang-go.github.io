@@ -1600,8 +1600,15 @@ $('fullScreen').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('fullScreen').hidden=true}
 };
 $('pause').onclick=pause;$('ok').onclick=accept;$('back').onclick=home;
+// Some input methods and virtual keyboards send key events without e.code; recover the key from e.key or keyCode.
+const byKey={' ':'Space',Shift:'ShiftLeft'},byNumber={13:'Enter',16:'ShiftLeft',27:'Escape',32:'Space',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown'};
+for(const [i,c] of [...'WASDE'].entries()){
+ byNumber[c.charCodeAt()]='Key'+c;
+ for(const k of [c,c.toLowerCase(),'ㅈㅁㄴㅇㄷ'[i],'ㅉㅁㄴㅇㄸ'[i]])byKey[k]='Key'+c
+}
+const keyOf=e=>e.code||byKey[e.key]||byNumber[e.keyCode]||e.key||'';
 addEventListener('keydown',e=>{
- let code=e.code;
+ let code=keyOf(e);
  if(state==='room'){
   if(code==='Escape')home();
   return
@@ -1620,7 +1627,7 @@ addEventListener('keydown',e=>{
   if(code==='ArrowLeft'||code==='KeyA')choose(-1)
  }else if(code==='KeyE'||code==='ShiftLeft'||code==='ShiftRight')useItem();else keys[code]=true
 });
-addEventListener('keyup',e=>{keys[e.code]=false});
+addEventListener('keyup',e=>{keys[keyOf(e)]=false});
 addEventListener('blur',()=>{clearInputs();if(!network)pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!network)pause()});
 document.addEventListener('pointerdown',()=>initSound(),{once:true});
