@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# generated types and caches
+.astro/
+
+# environment variables
+.env
+.env.*
+.env*
+
+# macOS
+.DS_Store
+
+# logs
+npm-debug.log*

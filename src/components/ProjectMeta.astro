@@ -1,0 +1,115 @@
+---
+import Icon from './Icon.astro';
+import { getCategory } from '../data/categories';
+import { routes } from '../lib/paths';
+import { formatDate, toISODate, type Project } from '../lib/projects';
+import { tagHref } from '../scripts/filter-url';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const category = getCategory(data.category);
+---
+
+<dl class="project-meta">
+  <div class="project-meta__row">
+    <dt>카테고리</dt>
+    <dd>
+      <a class="chip chip-sm" href={routes.category(category.id)}>
+        <Icon name={category.icon} size={14} />
+        {category.label}
+      </a>
+    </dd>
+  </div>
+
+  <div class="project-meta__row">
+    <dt>등록일</dt>
+    <dd>
+      <time class="project-meta__date" datetime={toISODate(data.date)}>
+        <Icon name="calendar" size={14} />
+        {formatDate(data.date)}
+      </time>
+    </dd>
+  </div>
+
+  {
+    data.aiTools.length > 0 && (
+      <div class="project-meta__row">
+        <dt>사용한 AI 도구</dt>
+        <dd>
+          <ul class="project-meta__list">
+            {data.aiTools.map((tool) => (
+              <li class="chip chip-sm project-meta__tool">
+                <Icon name="sparkle" size={12} />
+                {tool}
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    )
+  }
+
+  {
+    data.tags.length > 0 && (
+      <div class="project-meta__row">
+        <dt>태그</dt>
+        <dd>
+          <ul class="project-meta__list">
+            {data.tags.map((tag) => (
+              <li>
+                <a class="chip chip-sm" href={tagHref(tag)}>
+                  #{tag}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    )
+  }
+</dl>
+
+<style>
+  .project-meta {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+  }
+
+  .project-meta__row {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .project-meta dt {
+    color: var(--color-text-subtle);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.02em;
+  }
+
+  .project-meta__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .project-meta__tool {
+    border-color: transparent;
+    background: var(--color-accent-soft);
+    color: var(--color-accent-text);
+  }
+
+  .project-meta__date {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

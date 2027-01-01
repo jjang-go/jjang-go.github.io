@@ -1,0 +1,320 @@
+---
+import type { ImageMetadata } from 'astro';
+import Icon from './Icon.astro';
+import ResponsiveImage from './ResponsiveImage.astro';
+
+interface Screenshot {
+  src: ImageMetadata;
+  caption?: string | undefined;
+}
+
+interface Props {
+  screenshots: Screenshot[];
+  /** Project title, used to build alt text for screenshots without a caption. */
+  title: string;
+  heading?: string;
+}
+
+const { screenshots, title, heading = '스크린샷' } = Astro.props;
+
+const items = screenshots.map((shot, index) => ({
+  ...shot,
+  alt: shot.caption ?? `${title} 스크린샷 ${index + 1}`,
+}));
+---
+
+{
+  items.length > 0 && (
+    <section class="gallery" aria-labelledby="gallery-heading" data-gallery>
+      <h2 class="gallery__heading" id="gallery-heading">
+        {heading}
+        <span class="gallery__count">{items.length}</span>
+      </h2>
+
+      <ul class:list={['gallery__grid', { 'gallery__grid--single': items.length === 1 }]}>
+        {items.map((item, index) => (
+          <li>
+            <figure class="gallery__figure">
+              <button
+                type="button"
+                class="gallery__thumb"
+                aria-label={`${item.alt} 크게 보기 (${index + 1}/${items.length})`}
+                aria-haspopup="dialog"
+                data-gallery-item
+                data-full={item.src.src}
+                data-width={item.src.width}
+                data-height={item.src.height}
+                data-alt={item.alt}
+                data-caption={item.caption}
+              >
+                <ResponsiveImage
+                  src={item.src}
+                  alt={item.alt}
+                  widths={[480, 800, 1200]}
+                  sizes="(min-width: 720px) 400px, 100vw"
+                  loading="lazy"
+                />
+              </button>
+              {item.caption && <figcaption class="gallery__caption">{item.caption}</figcaption>}
+            </figure>
+          </li>
+        ))}
+      </ul>
+
+      <dialog class="lightbox" aria-label={`${title} 스크린샷 크게 보기`} data-lightbox>
+        <div class="lightbox__bar" data-lightbox-keep>
+          <p class="lightbox__counter" aria-live="polite" data-lightbox-counter />
+          <button
+            type="button"
+            class="lightbox__button"
+            aria-label="닫기"
+            title="닫기 (Esc)"
+            data-lightbox-close
+          >
+            <Icon name="close" size={22} />
+          </button>
+        </div>
+
+        <div class="lightbox__stage">
+          <button
+            type="button"
+            class="lightbox__button lightbox__nav"
+            aria-label="이전 스크린샷"
+            title="이전 (←)"
+            data-lightbox-prev
+            data-lightbox-keep
+          >
+            <Icon name="chevron-left" size={26} />
+          </button>
+
+          <figure class="lightbox__figure">
+            <img class="lightbox__image" alt="" decoding="async" data-lightbox-image data-lightbox-keep />
+            <figcaption class="lightbox__caption" data-lightbox-caption data-lightbox-keep hidden />
+          </figure>
+
+          <button
+            type="button"
+            class="lightbox__button lightbox__nav"
+            aria-label="다음 스크린샷"
+            title="다음 (→)"
+            data-lightbox-next
+            data-lightbox-keep
+          >
+            <Icon name="chevron-right" size={26} />
+          </button>
+        </div>
+      </dialog>
+    </section>
+  )
+}
+
+<script>
+  import { initGalleries } from '../scripts/lightbox';
+
+  initGalleries();
+</script>
+
+<style>
+  .gallery__heading {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    font-size: var(--text-xl);
+  }
+
+  .gallery__count {
+    color: var(--color-text-subtle);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0;
+  }
+
+  .gallery__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .gallery__grid--single {
+    grid-template-columns: minmax(0, 560px);
+  }
+
+  .gallery__figure {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .gallery__thumb {
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-subtle);
+    aspect-ratio: var(--card-aspect);
+    cursor: zoom-in;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .gallery__thumb:hover {
+    border-color: var(--color-accent);
+  }
+
+  .gallery__thumb:focus-visible {
+    border-radius: var(--radius-md);
+  }
+
+  .gallery__thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .gallery__thumb:hover :global(img) {
+    transform: scale(1.03);
+  }
+
+  .gallery__caption {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* ----- Lightbox ----- */
+
+  .lightbox {
+    /* The backdrop is dark in both themes, so the lightbox uses fixed light-on-dark colors. */
+    --lightbox-text: #f2f3f5;
+    --lightbox-control: rgb(255 255 255 / 0.1);
+    --lightbox-control-hover: rgb(255 255 255 / 0.2);
+
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--color-overlay);
+    color: var(--lightbox-text);
+    overflow: hidden;
+  }
+
+  .lightbox[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .lightbox::backdrop {
+    background: var(--color-overlay);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .lightbox__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .lightbox__counter {
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lightbox__button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--lightbox-control);
+    color: var(--lightbox-text);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .lightbox__button:hover {
+    background: var(--lightbox-control-hover);
+  }
+
+  .lightbox__button:focus-visible {
+    outline-color: var(--lightbox-text);
+    border-radius: var(--radius-full);
+  }
+
+  .lightbox__stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 0;
+    padding: 0 var(--space-4) var(--space-5);
+  }
+
+  .lightbox__figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    grid-column: 2;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .lightbox__image {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+    /* Viewport minus the top bar, caption and paddings. */
+    max-height: calc(100vh - 11rem);
+    max-height: calc(100dvh - 11rem);
+    border-radius: var(--radius-md);
+    object-fit: contain;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .lightbox__caption {
+    flex: none;
+    max-width: 72ch;
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    .lightbox__stage {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      padding-inline: var(--space-3);
+    }
+
+    .lightbox__figure {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    .lightbox__nav {
+      grid-row: 2;
+      justify-self: center;
+    }
+
+    .lightbox__image {
+      max-height: calc(100vh - 15rem);
+      max-height: calc(100dvh - 15rem);
+    }
+  }
+
+  :global(html.is-scroll-locked) {
+    overflow: hidden;
+  }
+</style>

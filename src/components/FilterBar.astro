@@ -1,0 +1,181 @@
+---
+import CategoryChips from './CategoryChips.astro';
+import Icon from './Icon.astro';
+import type { CategoryId } from '../data/categories';
+import type { TagCount } from '../lib/projects';
+
+interface Props {
+  counts: Record<CategoryId, number>;
+  total: number;
+  tags: TagCount[];
+}
+
+/** Tags beyond this many are collapsed behind a "more" toggle. */
+const VISIBLE_TAGS = 12;
+
+const { counts, total, tags } = Astro.props;
+const extraTagCount = Math.max(0, tags.length - VISIBLE_TAGS);
+const moreLabel = `태그 ${extraTagCount}개 더 보기`;
+const lessLabel = '태그 접기';
+---
+
+<div class="filter-bar">
+  <form class="filter-bar__search" role="search" aria-label="프로젝트 검색">
+    <label class="visually-hidden" for="project-search">프로젝트 검색</label>
+    <Icon name="search" size={18} class="filter-bar__search-icon" />
+    <input
+      class="filter-bar__input"
+      id="project-search"
+      type="search"
+      name="q"
+      placeholder="제목, 설명, 태그, 사용한 AI 도구로 검색"
+      autocomplete="off"
+      spellcheck="false"
+      enterkeyhint="search"
+      data-filter-search
+    />
+  </form>
+
+  <CategoryChips counts={counts} total={total} mode="filter" label="카테고리로 거르기" />
+
+  {
+    tags.length > 0 && (
+      <div class="filter-bar__tags" role="group" aria-label="태그로 거르기">
+        <span class="filter-bar__tags-label">
+          <Icon name="tag" size={14} />
+          태그
+        </span>
+        <ul class="filter-bar__tag-list" id="filter-tag-list">
+          {tags.map(({ tag, count }, index) => (
+            <li data-filter-tag-extra={index >= VISIBLE_TAGS ? '' : undefined} hidden={index >= VISIBLE_TAGS}>
+              <button type="button" class="chip chip-sm" aria-pressed="false" data-filter-tag={tag}>
+                #{tag}
+                <span class="chip-count">{count}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {extraTagCount > 0 && (
+          <button
+            type="button"
+            class="filter-bar__more link"
+            aria-expanded="false"
+            aria-controls="filter-tag-list"
+            data-filter-tags-toggle
+            data-label-more={moreLabel}
+            data-label-less={lessLabel}
+          >
+            <span data-filter-tags-toggle-label>{moreLabel}</span>
+          </button>
+        )}
+      </div>
+    )
+  }
+
+  <div class="filter-bar__status">
+    <p class="filter-bar__count" role="status" aria-live="polite" data-filter-count>
+      프로젝트 {total}개
+    </p>
+    <button type="button" class="btn btn-ghost btn-sm" data-filter-reset hidden>
+      <Icon name="close" size={14} />
+      필터 초기화
+    </button>
+  </div>
+</div>
+
+<style>
+  .filter-bar {
+    display: grid;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+  }
+
+  .filter-bar__search {
+    position: relative;
+    max-width: 520px;
+  }
+
+  .filter-bar__search :global(.filter-bar__search-icon) {
+    position: absolute;
+    top: 50%;
+    left: var(--space-4);
+    color: var(--color-text-subtle);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .filter-bar__input {
+    width: 100%;
+    min-height: 48px;
+    padding: var(--space-2) var(--space-4) var(--space-2) calc(var(--space-4) * 2 + 18px);
+    /* A form control boundary needs 3:1 against the page (WCAG 1.4.11). */
+    border: 1px solid var(--color-text-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font-size: var(--text-base);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .filter-bar__input::placeholder {
+    color: var(--color-text-subtle);
+  }
+
+  .filter-bar__input:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  .filter-bar__input:focus-visible {
+    border-color: var(--color-accent);
+    border-radius: var(--radius-md);
+  }
+
+  .filter-bar__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .filter-bar__tags-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-text-subtle);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+  }
+
+  .filter-bar__tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .filter-bar__tag-list .chip {
+    min-height: 28px;
+  }
+
+  .filter-bar__more {
+    padding: var(--space-1) 0;
+    border: 0;
+    background: none;
+    font-size: var(--text-xs);
+  }
+
+  .filter-bar__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    min-height: 36px;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .filter-bar__count {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

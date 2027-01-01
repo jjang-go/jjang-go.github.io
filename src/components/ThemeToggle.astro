@@ -1,0 +1,86 @@
+---
+import Icon from './Icon.astro';
+import { THEME_STORAGE_KEY } from '../lib/site';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['btn', 'btn-ghost', 'btn-icon', 'theme-toggle', className]}
+  data-theme-toggle
+  data-storage-key={THEME_STORAGE_KEY}
+  aria-label="테마 전환"
+  title="테마 전환"
+>
+  <span class="theme-toggle__icon theme-toggle__icon--to-light"><Icon name="sun" /></span>
+  <span class="theme-toggle__icon theme-toggle__icon--to-dark"><Icon name="moon" /></span>
+</button>
+
+<style>
+  .theme-toggle__icon {
+    display: none;
+  }
+
+  /* In dark theme the button offers switching to light, and vice versa. */
+  :global([data-theme='dark']) .theme-toggle__icon--to-light,
+  :global([data-theme='light']) .theme-toggle__icon--to-dark {
+    display: inline-flex;
+  }
+</style>
+
+<script>
+  type Theme = 'dark' | 'light';
+
+  const LABELS: Record<Theme, string> = {
+    dark: '라이트 테마로 전환',
+    light: '다크 테마로 전환',
+  };
+
+  function currentTheme(): Theme {
+    return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  }
+
+  function syncLabel(button: HTMLButtonElement): void {
+    const label = LABELS[currentTheme()];
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  }
+
+  function applyTheme(theme: Theme): void {
+    document.documentElement.dataset.theme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'light' ? '#faf9f7' : '#0d0e11');
+    document.dispatchEvent(new CustomEvent<{ theme: Theme }>('themechange', { detail: { theme } }));
+  }
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+
+  for (const button of buttons) {
+    syncLabel(button);
+    button.addEventListener('click', () => {
+      const next: Theme = currentTheme() === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try {
+        localStorage.setItem(button.dataset.storageKey ?? 'theme', next);
+      } catch {
+        // Storage can be unavailable (private mode); the theme still applies for this page view.
+      }
+      buttons.forEach(syncLabel);
+    });
+  }
+
+  // Keep tabs in sync when the theme changes in another tab.
+  window.addEventListener('storage', (event) => {
+    const key = buttons[0]?.dataset.storageKey ?? 'theme';
+    if (event.key === key && (event.newValue === 'dark' || event.newValue === 'light')) {
+      applyTheme(event.newValue);
+      buttons.forEach(syncLabel);
+    }
+  });
+</script>

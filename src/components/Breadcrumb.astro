@@ -1,0 +1,61 @@
+---
+interface Crumb {
+  label: string;
+  /** Omit for the current page (last item). */
+  href?: string;
+}
+
+interface Props {
+  items: Crumb[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumb" aria-label="현재 위치">
+  <ol class="breadcrumb__list">
+    {
+      items.map((item) =>
+        item.href ? (
+          <li>
+            <a class="breadcrumb__link" href={item.href}>
+              {item.label}
+            </a>
+          </li>
+        ) : (
+          <li aria-current="page">{item.label}</li>
+        ),
+      )
+    }
+  </ol>
+</nav>
+
+<style>
+  .breadcrumb {
+    margin-bottom: var(--space-5);
+    color: var(--color-text-subtle);
+    font-size: var(--text-sm);
+  }
+
+  .breadcrumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .breadcrumb__list li + li::before {
+    content: '/';
+    margin-right: var(--space-2);
+    color: var(--color-border-strong);
+  }
+
+  .breadcrumb__link:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .breadcrumb [aria-current='page'] {
+    color: var(--color-text-muted);
+  }
+</style>

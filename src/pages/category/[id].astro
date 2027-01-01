@@ -1,0 +1,131 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import CategoryChips from '../../components/CategoryChips.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import { CATEGORIES, type Category } from '../../data/categories';
+import { routes } from '../../lib/paths';
+import { getAllProjects, getCategoryCounts } from '../../lib/projects';
+
+interface Props {
+  category: Category;
+}
+
+// Every category gets a page, including empty ones.
+export const getStaticPaths = (() =>
+  CATEGORIES.map((category) => ({
+    params: { id: category.id },
+    props: { category },
+  }))) satisfies GetStaticPaths;
+
+const { category } = Astro.props;
+
+const [allProjects, counts] = await Promise.all([getAllProjects(), getCategoryCounts()]);
+const projects = allProjects.filter((project) => project.data.category === category.id);
+
+const title = `${category.label} 프로젝트`;
+const description = `${category.description}. AI와 함께 만든 ${category.label} 프로젝트 ${projects.length}개를 모았습니다.`;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '홈', href: routes.home() }, { label: category.label }]} />
+
+    <header class="category-header">
+      <span class="category-header__icon"><Icon name={category.icon} size={28} /></span>
+      <div>
+        <h1 class="category-header__title">{category.label}</h1>
+        <p class="category-header__description">{category.description}</p>
+      </div>
+      <p class="category-header__count">
+        <strong>{projects.length}</strong>개 프로젝트
+      </p>
+    </header>
+
+    <div class="category-nav">
+      <CategoryChips
+        counts={counts}
+        total={allProjects.length}
+        active={category.id}
+        label="다른 카테고리"
+      />
+    </div>
+
+    {
+      projects.length > 0 ? (
+        <ProjectGrid projects={projects} headingLevel="h2" eagerCount={3} />
+      ) : (
+        <EmptyState title={`아직 ${category.label} 프로젝트가 없습니다`} icon={category.icon}>
+          이 카테고리에 첫 프로젝트가 등록되면 여기에 표시됩니다.
+          <a slot="actions" class="btn btn-primary" href={routes.home()}>
+            전체 프로젝트 보기
+          </a>
+          <a slot="actions" class="btn" href={routes.about()}>
+            프로젝트 추가 방법
+          </a>
+        </EmptyState>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .category-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4) var(--space-5);
+  }
+
+  .category-header__icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-lg);
+    background: var(--color-accent-soft);
+    color: var(--color-accent-text);
+  }
+
+  .category-header__description {
+    margin-top: var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  .category-header__count {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+
+  .category-header__count strong {
+    margin-right: 2px;
+    color: var(--color-text);
+    font-size: var(--text-xl);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .category-nav {
+    margin-block: var(--space-6);
+    padding-block: var(--space-4);
+    border-block: 1px solid var(--color-border);
+  }
+
+  @media (max-width: 560px) {
+    .category-header {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .category-header__icon {
+      width: 48px;
+      height: 48px;
+    }
+
+    .category-header__count {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

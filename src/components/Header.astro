@@ -1,0 +1,279 @@
+---
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { CATEGORIES } from '../data/categories';
+import { routes, stripBase } from '../lib/paths';
+import { SITE_NAME } from '../lib/site';
+
+const current = stripBase(Astro.url.pathname);
+const isHome = current === '/';
+const isCategory = current.startsWith('/category/');
+const isAbout = current.startsWith('/about');
+const activeCategoryId = isCategory ? current.split('/')[2] : undefined;
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-header__brand" href={routes.home()} aria-label={`${SITE_NAME} 홈`}>
+      <svg class="site-header__mark" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="var(--color-accent)"></rect>
+        <path
+          d="M16 7.5 18.3 13.7 24.5 16l-6.2 2.3L16 24.5l-2.3-6.2L7.5 16l6.2-2.3L16 7.5Z"
+          fill="var(--color-accent-contrast)"></path>
+      </svg>
+      <span class="site-header__name">{SITE_NAME}</span>
+    </a>
+
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <ul class="site-nav__list">
+        <li>
+          <a class="site-nav__link" href={routes.home()} aria-current={isHome ? 'page' : undefined}
+            >홈</a
+          >
+        </li>
+        <li class="site-nav__item--menu" data-nav-menu>
+          <button
+            type="button"
+            class:list={['site-nav__link', 'site-nav__trigger', { 'is-active': isCategory }]}
+            aria-expanded="false"
+            aria-controls="category-menu"
+            data-nav-menu-trigger
+          >
+            카테고리
+            <Icon name="chevron-down" size={16} class="site-nav__chevron" />
+          </button>
+          <ul class="site-nav__menu" id="category-menu" data-nav-menu-panel hidden>
+            {
+              CATEGORIES.map((category) => (
+                <li>
+                  <a
+                    class="site-nav__menu-link"
+                    href={routes.category(category.id)}
+                    aria-current={activeCategoryId === category.id ? 'page' : undefined}
+                  >
+                    <Icon name={category.icon} size={18} />
+                    <span>{category.label}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </li>
+        <li>
+          <a
+            class="site-nav__link"
+            href={routes.about()}
+            aria-current={isAbout ? 'page' : undefined}>소개</a
+          >
+        </li>
+      </ul>
+    </nav>
+
+    <ThemeToggle />
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-header-bg);
+    -webkit-backdrop-filter: saturate(140%) blur(12px);
+    backdrop-filter: saturate(140%) blur(12px);
+  }
+
+  .site-header__inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--header-height);
+  }
+
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-right: auto;
+    padding-block: var(--space-2);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    white-space: nowrap;
+  }
+
+  .site-header__mark {
+    flex: none;
+  }
+
+  .site-nav__list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .site-nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 40px;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .site-nav__link:hover,
+  .site-nav__trigger[aria-expanded='true'] {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+
+  .site-nav__link[aria-current='page'],
+  .site-nav__link.is-active {
+    color: var(--color-text);
+    font-weight: var(--weight-semibold);
+  }
+
+  .site-nav__item--menu {
+    position: relative;
+  }
+
+  .site-nav__trigger :global(.site-nav__chevron) {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .site-nav__trigger[aria-expanded='true'] :global(.site-nav__chevron) {
+    transform: rotate(180deg);
+  }
+
+  .site-nav__menu {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: 0;
+    z-index: var(--z-dropdown);
+    min-width: 220px;
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-md);
+  }
+
+  .site-nav__menu-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 40px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+  }
+
+  .site-nav__menu-link:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+
+  .site-nav__menu-link[aria-current='page'] {
+    background: var(--color-accent-soft);
+    color: var(--color-accent-text);
+  }
+
+  @media (max-width: 560px) {
+    /* Anchor the dropdown to the header row so it never overflows the viewport. */
+    .site-nav__item--menu {
+      position: static;
+    }
+
+    .site-nav__menu {
+      top: calc(100% + 1px);
+      left: var(--container-pad);
+      right: var(--container-pad);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .site-nav__menu[hidden] {
+      display: none;
+    }
+
+    .site-nav__link {
+      padding-inline: var(--space-2);
+    }
+  }
+
+  @media (max-width: 400px) {
+    .site-header__name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-nav-menu]')) {
+    const trigger = root.querySelector<HTMLButtonElement>('[data-nav-menu-trigger]');
+    const panel = root.querySelector<HTMLElement>('[data-nav-menu-panel]');
+    if (!trigger || !panel) continue;
+
+    const isOpen = (): boolean => trigger.getAttribute('aria-expanded') === 'true';
+
+    const setOpen = (open: boolean): void => {
+      trigger.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    };
+
+    trigger.addEventListener('click', () => setOpen(!isOpen()));
+
+    // Open with ArrowDown and move into the list, like a native menu button.
+    trigger.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setOpen(true);
+        panel.querySelector<HTMLAnchorElement>('a')?.focus();
+      }
+    });
+
+    panel.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      const links = [...panel.querySelectorAll<HTMLAnchorElement>('a')];
+      const index = links.indexOf(document.activeElement as HTMLAnchorElement);
+      if (index === -1) return;
+      event.preventDefault();
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      links[(index + delta + links.length) % links.length]?.focus();
+    });
+
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+
+    // Close when focus or a click lands outside the menu.
+    root.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (next instanceof Node && !root.contains(next)) setOpen(false);
+    });
+
+    document.addEventListener('click', (event) => {
+      if (isOpen() && event.target instanceof Node && !root.contains(event.target)) setOpen(false);
+    });
+  }
+</script>

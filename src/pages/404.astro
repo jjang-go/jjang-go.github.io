@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { CATEGORIES } from '../data/categories';
+import { routes } from '../lib/paths';
+---
+
+<BaseLayout
+  title="페이지를 찾을 수 없습니다"
+  description="요청한 페이지가 없거나 주소가 바뀌었습니다."
+  noindex
+>
+  <div class="container container-narrow section not-found">
+    <p class="not-found__code" aria-hidden="true">404</p>
+    <h1 class="not-found__title">페이지를 찾을 수 없습니다</h1>
+    <p class="not-found__lead">
+      주소가 잘못되었거나 프로젝트가 옮겨졌을 수 있습니다. 아래에서 다시 찾아보세요.
+    </p>
+    <div class="not-found__actions">
+      <a class="btn btn-primary" href={routes.home()}>
+        <Icon name="arrow-left" size={18} />
+        홈으로 돌아가기
+      </a>
+    </div>
+
+    <nav class="not-found__nav" aria-label="카테고리 바로가기">
+      <ul class="not-found__list">
+        {
+          CATEGORIES.map((category) => (
+            <li>
+              <a class="chip" href={routes.category(category.id)}>
+                <Icon name={category.icon} size={16} />
+                {category.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: var(--space-9);
+    text-align: center;
+  }
+
+  .not-found__code {
+    color: var(--color-accent-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-4xl);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-tight);
+    line-height: 1;
+  }
+
+  .not-found__title {
+    margin-top: var(--space-4);
+    font-size: var(--text-2xl);
+  }
+
+  .not-found__lead {
+    margin-top: var(--space-3);
+    color: var(--color-text-muted);
+  }
+
+  .not-found__actions {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-6);
+  }
+
+  .not-found__nav {
+    margin-top: var(--space-7);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .not-found__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+</style>

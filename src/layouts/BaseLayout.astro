@@ -1,0 +1,103 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { absoluteUrl, withBase } from '../lib/paths';
+import { SITE_LANG, SITE_LOCALE, SITE_NAME, THEME_STORAGE_KEY } from '../lib/site';
+
+interface Props {
+  /** Page title. The site name is appended automatically unless it already equals the site name. */
+  title: string;
+  /** Meta description, also used for Open Graph. */
+  description: string;
+  /**
+   * Open Graph image. Either a root-relative path under public/ WITHOUT the base
+   * (e.g. "/og-default.png"), an absolute URL, or a built asset URL from an imported
+   * image (e.g. `cover.src`, which already includes the base). Defaults to /og-default.png.
+   */
+  ogImage?: string;
+  /** Open Graph type. Defaults to "website"; use "article" for project detail pages. */
+  ogType?: 'website' | 'article';
+  /** Adds <meta name="robots" content="noindex"> (e.g. for the 404 page). */
+  noindex?: boolean;
+}
+
+const { title, description, ogImage, ogType = 'website', noindex = false } = Astro.props;
+
+const fullTitle = title === SITE_NAME ? SITE_NAME : `${title} | ${SITE_NAME}`;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
+
+const ogImageUrl = absoluteUrl(ogImage ?? '/og-default.png', Astro.site);
+---
+
+<!doctype html>
+<html lang={SITE_LANG} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0d0e11" />
+
+    <!-- Applies the saved theme before first paint so there is no flash. -->
+    <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY }}>
+      (function () {
+        var theme = 'dark';
+        try {
+          var saved = localStorage.getItem(storageKey);
+          if (saved === 'light' || saved === 'dark') {
+            theme = saved;
+          } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+            theme = 'light';
+          }
+        } catch (error) {
+          // localStorage can throw in restricted contexts; fall back to dark.
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#faf9f7' : '#0d0e11');
+      })();
+    </script>
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content={SITE_LOCALE} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  main {
+    flex: 1 0 auto;
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

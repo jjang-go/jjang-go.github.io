@@ -1,0 +1,284 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import GamePlayer from '../../components/GamePlayer.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import ResponsiveImage from '../../components/ResponsiveImage.astro';
+import ProjectMeta from '../../components/ProjectMeta.astro';
+import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
+import { getCategory } from '../../data/categories';
+import { absoluteUrl, routes } from '../../lib/paths';
+import { getAllProjects, toISODate, type Project } from '../../lib/projects';
+import { SITE_NAME } from '../../lib/site';
+
+interface Props {
+  project: Project;
+  related: Project[];
+}
+
+// getStaticPaths is hoisted out of the component scope, so its constants live inside it.
+export const getStaticPaths = (async () => {
+  const MAX_RELATED = 3;
+  const projects = await getAllProjects();
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      related: projects
+        .filter(
+          (other) => other.id !== project.id && other.data.category === project.data.category,
+        )
+        .slice(0, MAX_RELATED),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { project, related } = Astro.props;
+const { data } = project;
+const category = getCategory(data.category);
+const { Content } = await render(project);
+const hasBody = (project.body ?? '').trim() !== '';
+
+// Social previews cannot render SVG, so SVG covers use the default image.
+const ogImage = data.cover.format === 'svg' ? undefined : data.cover.src;
+
+const pageUrl = absoluteUrl(routes.project(project.id), Astro.site);
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': data.play ? 'VideoGame' : 'CreativeWork',
+  name: data.title,
+  description: data.summary,
+  url: pageUrl,
+  image: absoluteUrl(data.cover.src, Astro.site),
+  datePublished: toISODate(data.date),
+  inLanguage: 'ko',
+  genre: category.label,
+  keywords: data.tags.join(', '),
+  ...(data.github ? { codeRepository: data.github } : {}),
+  isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: absoluteUrl(routes.home(), Astro.site) },
+};
+// "<" is escaped so the JSON can never close the script element.
+const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c');
+---
+
+<BaseLayout title={data.title} description={data.summary} ogImage={ogImage} ogType="article">
+  <script type="application/ld+json" slot="head" is:inline set:html={structuredDataJson} />
+
+  <article class="container section project">
+    <Breadcrumb
+      items={[
+        { label: '홈', href: routes.home() },
+        { label: category.label, href: routes.category(category.id) },
+        { label: data.title },
+      ]}
+    />
+
+    {
+      data.play && (
+        <div class="project__player">
+          <GamePlayer title={data.title} cover={data.cover} play={data.play} />
+        </div>
+      )
+    }
+
+    <header class="project__header">
+      <div class="project__heading">
+        <p class="eyebrow project__eyebrow">
+          <Icon name={category.icon} size={14} />
+          {category.label}
+        </p>
+        <h1 class="project__title">{data.title}</h1>
+        <p class="project__summary">{data.summary}</p>
+      </div>
+
+      {
+        (data.github || data.demo) && (
+          <div class="project__actions">
+            {data.github && (
+              <a class="btn btn-primary" href={data.github} target="_blank" rel="noopener noreferrer">
+                <Icon name="github" size={18} />
+                GitHub 저장소
+                <span class="visually-hidden">(새 탭에서 열림)</span>
+              </a>
+            )}
+            {data.demo && (
+              <a class="btn" href={data.demo} target="_blank" rel="noopener noreferrer">
+                <Icon name="external" size={18} />
+                라이브 데모
+                <span class="visually-hidden">(새 탭에서 열림)</span>
+              </a>
+            )}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="project__layout">
+      <div class="project__main">
+        {
+          !data.play && (
+            <figure class="project__cover">
+              <ResponsiveImage
+                src={data.cover}
+                alt={`${data.title} 대표 이미지`}
+                widths={[640, 960, 1280, 1600]}
+                sizes="(min-width: 1000px) 820px, 100vw"
+                loading="eager"
+                priority
+              />
+            </figure>
+          )
+        }
+
+        <ScreenshotGallery screenshots={data.screenshots} title={data.title} />
+
+        {
+          hasBody && (
+            <div class="prose project__body">
+              <Content />
+            </div>
+          )
+        }
+      </div>
+
+      <aside class="project__aside" aria-label="프로젝트 정보">
+        <ProjectMeta project={project} />
+      </aside>
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="container section project-related" aria-labelledby="related-heading">
+        <div class="section-header">
+          <h2 class="section-title" id="related-heading">
+            {category.label} 카테고리의 다른 프로젝트
+          </h2>
+          <a class="link project-related__more" href={routes.category(category.id)}>
+            전체 보기
+          </a>
+        </div>
+        <ProjectGrid projects={related} headingLevel="h3" />
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .project {
+    padding-bottom: var(--space-7);
+  }
+
+  .project__player {
+    margin-bottom: var(--space-6);
+  }
+
+  .project__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .project__heading {
+    flex: 1 1 28rem;
+    min-width: 0;
+  }
+
+  .project__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .project__title {
+    margin-top: var(--space-2);
+  }
+
+  .project__summary {
+    max-width: 64ch;
+    margin-top: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+  }
+
+  .project__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .project__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+    margin-top: var(--space-6);
+  }
+
+  .project__main {
+    display: grid;
+    /* minmax(0, ...) lets wide code blocks and tables scroll instead of stretching the page. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+    min-width: 0;
+  }
+
+  .project__cover {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-subtle);
+  }
+
+  .project__cover :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  .project__aside {
+    padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  @media (min-width: 1000px) {
+    .project__layout {
+      grid-template-columns: minmax(0, 1fr) 300px;
+      align-items: start;
+    }
+
+    .project__aside {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-5));
+    }
+  }
+
+  @media (max-width: 999px) {
+    /* On narrow screens the facts come before the long description. */
+    .project__aside {
+      order: -1;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .project__actions,
+    .project__actions :global(.btn) {
+      width: 100%;
+    }
+  }
+
+  .project-related {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .project-related__more {
+    font-size: var(--text-sm);
+  }
+</style>

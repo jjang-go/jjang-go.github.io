@@ -1,0 +1,89 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import { getCategory } from '../data/categories';
+import type { Project } from '../lib/projects';
+import { normalizeSearchText } from '../scripts/filter-url';
+
+interface Props {
+  projects: Project[];
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  /** Two wide columns (featured) or the regular three-column gallery grid. */
+  columns?: 2 | 3;
+  /** Adds the data attributes the client-side filter reads (home page grid). */
+  filterable?: boolean;
+  /** Number of leading cards whose cover loads eagerly. */
+  eagerCount?: number;
+}
+
+const {
+  projects,
+  headingLevel = 'h3',
+  columns = 3,
+  filterable = false,
+  eagerCount = 0,
+} = Astro.props;
+
+const sizes =
+  columns === 2
+    ? '(min-width: 720px) 50vw, 100vw'
+    : '(min-width: 1000px) 384px, (min-width: 640px) 50vw, 100vw';
+
+function searchIndex(project: Project): string {
+  const { data } = project;
+  return normalizeSearchText(
+    [data.title, data.summary, getCategory(data.category).label, ...data.tags, ...data.aiTools].join(
+      ' ',
+    ),
+  );
+}
+---
+
+<ul
+  class:list={['project-grid', `project-grid--cols-${columns}`]}
+  data-filter-grid={filterable ? '' : undefined}
+>
+  {
+    projects.map((project, index) => (
+      <li
+        class="project-grid__item"
+        data-project-card={filterable ? '' : undefined}
+        data-category={filterable ? project.data.category : undefined}
+        data-tags={filterable ? JSON.stringify(project.data.tags) : undefined}
+        data-search={filterable ? searchIndex(project) : undefined}
+      >
+        <ProjectCard
+          project={project}
+          headingLevel={headingLevel}
+          eager={index < eagerCount}
+          sizes={sizes}
+        />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-5);
+  }
+
+  .project-grid--cols-2 {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  }
+
+  @media (min-width: 1000px) {
+    .project-grid--cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .project-grid--cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .project-grid__item {
+    min-width: 0;
+  }
+</style>

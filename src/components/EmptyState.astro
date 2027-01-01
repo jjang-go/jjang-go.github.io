@@ -1,0 +1,74 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+
+interface Props {
+  title: string;
+  icon?: IconName;
+  /** Extra attributes are forwarded to the wrapper (e.g. data-filter-empty, hidden). */
+  [key: `data-${string}`]: string | undefined;
+  hidden?: boolean;
+}
+
+const { title, icon = 'box', ...rest } = Astro.props;
+---
+
+<div class="empty-state" {...rest}>
+  <span class="empty-state__icon"><Icon name={icon} size={28} /></span>
+  <p class="empty-state__title">{title}</p>
+  <div class="empty-state__body"><slot /></div>
+  {
+    Astro.slots.has('actions') && (
+      <div class="empty-state__actions">
+        <slot name="actions" />
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-8) var(--space-5);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-subtle);
+    text-align: center;
+  }
+
+  .empty-state__icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-text-subtle);
+  }
+
+  .empty-state__title {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+  }
+
+  .empty-state__body {
+    max-width: 48ch;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .empty-state__body:empty {
+    display: none;
+  }
+
+  .empty-state__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+</style>

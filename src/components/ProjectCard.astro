@@ -1,0 +1,234 @@
+---
+import Icon from './Icon.astro';
+import ResponsiveImage from './ResponsiveImage.astro';
+import { getCategory } from '../data/categories';
+import { routes } from '../lib/paths';
+import { formatDate, toISODate, type Project } from '../lib/projects';
+import { tagHref } from '../scripts/filter-url';
+
+interface Props {
+  project: Project;
+  /** Heading element used for the title, so the card fits the page outline. Defaults to h3. */
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  /** Load the cover eagerly (use for cards above the fold). */
+  eager?: boolean;
+  /** `sizes` attribute for the cover image. */
+  sizes?: string;
+}
+
+const MAX_TAGS = 3;
+
+const {
+  project,
+  headingLevel: Heading = 'h3',
+  eager = false,
+  sizes = '(min-width: 1000px) 384px, (min-width: 640px) 50vw, 100vw',
+} = Astro.props;
+
+const { data } = project;
+const category = getCategory(data.category);
+const shownTags = data.tags.slice(0, MAX_TAGS);
+const hiddenTagCount = data.tags.length - shownTags.length;
+---
+
+<article class="card">
+  <div class="card__media">
+    <ResponsiveImage
+      class="card__cover"
+      src={data.cover}
+      alt=""
+      widths={[400, 640, 960]}
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+    />
+    {
+      data.play && (
+        <span class="card__badge">
+          <Icon name="play" size={12} />
+          바로 플레이
+        </span>
+      )
+    }
+  </div>
+
+  <div class="card__body">
+    <p class="card__category">
+      <Icon name={category.icon} size={14} />
+      {category.label}
+    </p>
+    <Heading class="card__title">
+      <a class="card__link" href={routes.project(project.id)}>{data.title}</a>
+    </Heading>
+    <p class="card__summary">{data.summary}</p>
+
+    <div class="card__footer">
+      {
+        shownTags.length > 0 && (
+          <ul class="card__tags" aria-label="태그">
+            {shownTags.map((tag) => (
+              <li>
+                <a class="chip chip-sm card__tag" href={tagHref(tag)} data-filter-tag={tag}>
+                  #{tag}
+                </a>
+              </li>
+            ))}
+            {hiddenTagCount > 0 && (
+              <li class="card__more" aria-label={`외 태그 ${hiddenTagCount}개`}>
+                +{hiddenTagCount}
+              </li>
+            )}
+          </ul>
+        )
+      }
+      <time class="card__date" datetime={toISODate(data.date)}>{formatDate(data.date)}</time>
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    transition:
+      border-color var(--duration-normal) var(--ease-out),
+      transform var(--duration-normal) var(--ease-out),
+      box-shadow var(--duration-normal) var(--ease-out);
+  }
+
+  .card:hover {
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  /* The title link covers the whole card; the focus ring is drawn on the card. */
+  .card:has(.card__link:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .card__media {
+    position: relative;
+    aspect-ratio: var(--card-aspect);
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg-subtle);
+  }
+
+  .card__media :global(.card__cover) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .card:hover .card__media :global(.card__cover) {
+    transform: scale(1.03);
+  }
+
+  .card__badge {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    line-height: 1.2;
+  }
+
+  .card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-4) var(--space-4);
+  }
+
+  .card__category {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-text-subtle);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+  }
+
+  .card__title {
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  .card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .card__link:focus-visible {
+    outline: none;
+  }
+
+  .card:hover .card__link {
+    color: var(--color-accent-text);
+  }
+
+  .card__summary {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    margin-top: auto;
+    padding-top: var(--space-3);
+  }
+
+  .card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  /* Tag links sit above the stretched title link so they stay clickable. */
+  .card__tag {
+    position: relative;
+    z-index: 1;
+  }
+
+  .card__more {
+    color: var(--color-text-subtle);
+    font-size: var(--text-xs);
+  }
+
+  .card__date {
+    margin-left: auto;
+    color: var(--color-text-subtle);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+</style>

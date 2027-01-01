@@ -1,0 +1,201 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EmptyState from '../components/EmptyState.astro';
+import FilterBar from '../components/FilterBar.astro';
+import Icon from '../components/Icon.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import { CATEGORIES } from '../data/categories';
+import { routes } from '../lib/paths';
+import { getAllProjects, getAllTags, getCategoryCounts, getFeatured } from '../lib/projects';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from '../lib/site';
+import { PROJECTS_ANCHOR } from '../scripts/filter-url';
+
+const [projects, featured, counts, tags] = await Promise.all([
+  getAllProjects(),
+  getFeatured(),
+  getCategoryCounts(),
+  getAllTags(),
+]);
+
+const playableCount = projects.filter((project) => project.data.play).length;
+const usedCategoryCount = CATEGORIES.filter((category) => counts[category.id] > 0).length;
+
+const stats = [
+  { label: '프로젝트', value: projects.length },
+  { label: '카테고리', value: usedCategoryCount },
+  { label: '바로 플레이', value: playableCount },
+];
+---
+
+<BaseLayout title={SITE_NAME} description={SITE_DESCRIPTION}>
+  <section class="hero">
+    <div class="container hero__inner">
+      <p class="eyebrow">AI Showcase</p>
+      <h1 class="hero__title">{SITE_TAGLINE}</h1>
+      <p class="hero__lead">
+        게임은 이 자리에서 바로 플레이하고, 도구와 에이전트는 화면 캡처와 사용법, GitHub 저장소로
+        살펴볼 수 있습니다.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn-primary" href={`#${PROJECTS_ANCHOR}`}>
+          프로젝트 둘러보기
+          <Icon name="arrow-right" size={18} />
+        </a>
+        {
+          playableCount > 0 && (
+            <a class="btn" href={routes.category('game')}>
+              <Icon name="gamepad" size={18} />
+              게임 플레이하기
+            </a>
+          )
+        }
+      </div>
+      <dl class="hero__stats">
+        {
+          stats.map((stat) => (
+            <div class="hero__stat">
+              <dt>{stat.label}</dt>
+              <dd>{stat.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  {
+    featured.length > 0 && (
+      <section class="container section" aria-labelledby="featured-heading">
+        <div class="section-header">
+          <h2 class="section-title" id="featured-heading">
+            추천 프로젝트
+          </h2>
+          <p class="muted section-note">먼저 살펴보면 좋은 작업들</p>
+        </div>
+        <ProjectGrid
+          projects={featured}
+          columns={2}
+          headingLevel="h3"
+          eagerCount={2}
+        />
+      </section>
+    )
+  }
+
+  <section
+    class="container section projects"
+    id={PROJECTS_ANCHOR}
+    aria-labelledby="projects-heading"
+    data-filter-root
+  >
+    <div class="section-header">
+      <h2 class="section-title" id="projects-heading">모든 프로젝트</h2>
+    </div>
+
+    {
+      projects.length > 0 ? (
+        <>
+          <FilterBar counts={counts} total={projects.length} tags={tags} />
+          <ProjectGrid projects={projects} headingLevel="h3" filterable />
+          <EmptyState title="조건에 맞는 프로젝트가 없습니다" icon="search" data-filter-empty="" hidden>
+            검색어를 바꾸거나 카테고리와 태그 선택을 해제해 보세요.
+            <button slot="actions" type="button" class="btn" data-filter-reset>
+              필터 초기화
+            </button>
+          </EmptyState>
+        </>
+      ) : (
+        <EmptyState title="아직 등록된 프로젝트가 없습니다">
+          첫 프로젝트를 추가하는 방법은 소개 페이지에 정리되어 있습니다.
+          <a slot="actions" class="btn btn-primary" href={routes.about()}>
+            프로젝트 추가 방법 보기
+          </a>
+        </EmptyState>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<script>
+  import { initProjectFilters } from '../scripts/project-filter';
+
+  initProjectFilters();
+</script>
+
+<style>
+  .hero {
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg-subtle);
+  }
+
+  .hero__inner {
+    padding-block: var(--space-8) var(--space-7);
+  }
+
+  .hero__title {
+    max-width: 18ch;
+    margin-top: var(--space-3);
+    font-size: var(--text-4xl);
+    line-height: 1.12;
+  }
+
+  .hero__lead {
+    max-width: 56ch;
+    margin-top: var(--space-5);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .hero__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5) var(--space-7);
+    margin: var(--space-7) 0 0;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .hero__stat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-1);
+  }
+
+  .hero__stat dt {
+    color: var(--color-text-subtle);
+    font-size: var(--text-sm);
+  }
+
+  .hero__stat dd {
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-tight);
+    line-height: 1;
+  }
+
+  .section-note {
+    font-size: var(--text-sm);
+  }
+
+  .projects {
+    scroll-margin-top: var(--header-height);
+  }
+
+  @media (max-width: 520px) {
+    .hero__inner {
+      padding-block: var(--space-7) var(--space-6);
+    }
+
+    .hero__actions :global(.btn) {
+      flex: 1 1 100%;
+    }
+  }
+</style>

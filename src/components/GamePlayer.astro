@@ -1,0 +1,415 @@
+---
+import type { ImageMetadata } from 'astro';
+import Icon from './Icon.astro';
+import ResponsiveImage from './ResponsiveImage.astro';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  title: string;
+  cover: ImageMetadata;
+  play: {
+    /** Path under public/, e.g. "/games/star-hopper/index.html". */
+    src: string;
+    /** CSS aspect-ratio value, e.g. "16 / 9". */
+    aspect: string;
+    controls?: string | undefined;
+    touch: boolean;
+  };
+}
+
+const DEFAULT_RATIO = { width: 16, height: 9 };
+
+/** Accepts "16 / 9", "4/3" or "1.5"; anything else falls back to 16 / 9. */
+function parseAspect(value: string): { width: number; height: number } {
+  const match = /^\s*(\d+(?:\.\d+)?)\s*(?:\/\s*(\d+(?:\.\d+)?))?\s*$/.exec(value);
+  if (!match) return DEFAULT_RATIO;
+  const width = Number(match[1]);
+  const height = match[2] === undefined ? 1 : Number(match[2]);
+  return width > 0 && height > 0 ? { width, height } : DEFAULT_RATIO;
+}
+
+const { title, cover, play } = Astro.props;
+const ratio = parseAspect(play.aspect);
+const frameTitle = `${title} 게임 화면`;
+const stageStyle = `--player-aspect: ${ratio.width} / ${ratio.height}; --player-ratio: ${(
+  ratio.width / ratio.height
+).toFixed(4)};`;
+---
+
+<section
+  class="player"
+  aria-label={`${title} 플레이`}
+  style={stageStyle}
+  data-game-player
+  data-src={withBase(play.src)}
+  data-title={frameTitle}
+  data-state="idle"
+>
+  <div class="player__shell" data-player-shell tabindex="-1">
+    <div class="player__stage" data-player-stage>
+      <ResponsiveImage
+        class="player__cover"
+        src={cover}
+        alt=""
+        widths={[640, 960, 1280]}
+        sizes="(min-width: 1264px) 1200px, 100vw"
+        loading="eager"
+        priority
+      />
+      <div class="player__frame-host" data-player-frame-host></div>
+
+      <button type="button" class="player__start" data-player-start>
+        <span class="player__start-label">
+          <Icon name="play" size={20} />
+          플레이 시작
+        </span>
+      </button>
+
+      <p class="player__loading" aria-hidden="true">불러오는 중…</p>
+    </div>
+
+    <div class="player__bar">
+      <p class="player__status" role="status" aria-live="polite">
+        <span class="player__dot" aria-hidden="true"></span>
+        <span data-player-status>대기 중</span>
+      </p>
+      <div class="player__actions">
+        <button
+          type="button"
+          class="player__button"
+          aria-label="다시 시작"
+          title="다시 시작"
+          data-player-restart
+          disabled
+        >
+          <Icon name="restart" size={18} />
+          <span class="player__button-text">다시 시작</span>
+        </button>
+        <button
+          type="button"
+          class="player__button"
+          aria-label="전체 화면"
+          aria-pressed="false"
+          title="전체 화면"
+          data-player-fullscreen
+        >
+          <Icon name="fullscreen" size={18} class="player__icon-enter" />
+          <Icon name="close" size={18} class="player__icon-exit" />
+          <span class="player__button-text">전체 화면</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <p class="player__note">게임을 플레이하려면 브라우저에서 JavaScript를 켜야 합니다.</p>
+  </noscript>
+
+  <dl class="player__info">
+    {
+      play.controls && (
+        <div class="player__info-row">
+          <dt>조작법</dt>
+          <dd>{play.controls}</dd>
+        </div>
+      )
+    }
+    <div class="player__info-row">
+      <dt>입력</dt>
+      <dd>
+        {
+          play.touch
+            ? '키보드와 터치 모두 지원합니다.'
+            : '키보드 전용입니다. 모바일에서는 플레이가 어려울 수 있습니다.'
+        }
+      </dd>
+    </div>
+  </dl>
+</section>
+
+<script>
+  import { initGamePlayers } from '../scripts/game-player';
+
+  initGamePlayers();
+</script>
+
+<style>
+  .player {
+    /* The game screen stays dark in both themes, like a cinema letterbox. */
+    --player-bg: #07080a;
+    --player-bar-bg: #111317;
+    --player-bar-border: #23272e;
+    --player-text: #eceef1;
+    --player-text-muted: #a4abb6;
+    --player-control-hover: rgb(255 255 255 / 0.1);
+    --player-bar-height: 3.25rem;
+  }
+
+  .player__shell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--player-bg);
+    color: var(--player-text);
+    transition: border-color var(--duration-normal) var(--ease-out);
+  }
+
+  .player[data-active] .player__shell {
+    border-color: var(--color-accent);
+  }
+
+  /* Width is capped so the whole stage always fits in the viewport height. */
+  .player__stage {
+    position: relative;
+    width: min(
+      100%,
+      max(280px, calc((100vh - var(--header-height) - 10rem) * var(--player-ratio)))
+    );
+    width: min(
+      100%,
+      max(280px, calc((100dvh - var(--header-height) - 10rem) * var(--player-ratio)))
+    );
+    aspect-ratio: var(--player-aspect);
+    overflow: hidden;
+    background: var(--player-bg);
+  }
+
+  .player__stage :global(.player__cover) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.55;
+    transition: opacity var(--duration-normal) var(--ease-out);
+  }
+
+  .player__stage:hover :global(.player__cover) {
+    opacity: 0.7;
+  }
+
+  .player__frame-host {
+    position: absolute;
+    inset: 0;
+  }
+
+  .player__frame-host :global(.player__frame) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--player-bg);
+  }
+
+  .player__start {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  .player__start:focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -2);
+    border-radius: 0;
+  }
+
+  .player__start-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    box-shadow: var(--shadow-lg);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  .player__start:hover .player__start-label {
+    background: var(--color-accent-hover);
+    transform: scale(1.04);
+  }
+
+  .player__loading {
+    position: absolute;
+    inset: auto 0 var(--space-4);
+    display: none;
+    color: var(--player-text-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  /* States: idle (cover + start), loading (frame mounting), playing. */
+  .player:not([data-state='idle']) .player__start,
+  .player:not([data-state='idle']) .player__stage :global(.player__cover) {
+    display: none;
+  }
+
+  .player[data-state='loading'] .player__loading {
+    display: block;
+  }
+
+  .player[data-state='loading'] .player__frame-host {
+    opacity: 0;
+  }
+
+  .player__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--player-bar-height);
+    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+    border-top: 1px solid var(--player-bar-border);
+    background: var(--player-bar-bg);
+  }
+
+  .player__status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    color: var(--player-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .player__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--player-text-muted);
+    opacity: 0.5;
+  }
+
+  .player[data-active] .player__dot {
+    background: var(--color-success);
+    opacity: 1;
+  }
+
+  .player__actions {
+    display: flex;
+    flex: none;
+    gap: var(--space-1);
+  }
+
+  .player__button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 44px;
+    min-height: 40px;
+    padding: var(--space-1) var(--space-3);
+    justify-content: center;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--player-text);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .player__button:hover:not(:disabled) {
+    background: var(--player-control-hover);
+  }
+
+  .player__button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .player__button :global(.player__icon-exit),
+  .player__button[aria-pressed='true'] :global(.player__icon-enter) {
+    display: none;
+  }
+
+  .player__button[aria-pressed='true'] :global(.player__icon-exit) {
+    display: block;
+  }
+
+  @media (max-width: 520px) {
+    .player__button-text {
+      display: none;
+    }
+  }
+
+  /* ----- Fullscreen: native (:fullscreen) and the viewport-filling stand-in (.is-expanded) ----- */
+
+  .player__shell:fullscreen,
+  .player__shell:global(.is-expanded) {
+    justify-content: center;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .player__shell:global(.is-expanded) {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+  }
+
+  .player__shell:fullscreen .player__stage,
+  .player__shell:global(.is-expanded) .player__stage {
+    width: min(100vw, calc((100vh - var(--player-bar-height)) * var(--player-ratio)));
+    width: min(100vw, calc((100dvh - var(--player-bar-height)) * var(--player-ratio)));
+    margin-block: auto;
+  }
+
+  .player__shell:fullscreen .player__bar,
+  .player__shell:global(.is-expanded) .player__bar {
+    flex: none;
+  }
+
+  /* ----- Info below the player ----- */
+
+  .player__info {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-sm);
+  }
+
+  .player__info-row {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .player__info dt {
+    color: var(--color-text-subtle);
+    font-weight: var(--weight-semibold);
+  }
+
+  .player__info dd {
+    color: var(--color-text-muted);
+  }
+
+  .player__note {
+    margin-top: var(--space-3);
+    color: var(--color-danger);
+    font-size: var(--text-sm);
+  }
+
+  :global(html.is-scroll-locked) {
+    overflow: hidden;
+  }
+</style>

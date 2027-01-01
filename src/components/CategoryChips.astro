@@ -1,0 +1,68 @@
+---
+import Icon from './Icon.astro';
+import { CATEGORIES, type CategoryId } from '../data/categories';
+import { routes } from '../lib/paths';
+
+interface Props {
+  counts: Record<CategoryId, number>;
+  /** Total number of projects, shown on the "전체" chip. */
+  total: number;
+  /** Currently selected category; undefined selects "전체". */
+  active?: CategoryId;
+  /**
+   * 'link'   chips navigate to the category pages (category pages).
+   * 'filter' same links, but the home page filter script intercepts them and
+   *          filters in place; without JavaScript they still navigate.
+   */
+  mode?: 'link' | 'filter';
+  label?: string;
+}
+
+const { counts, total, active, mode = 'link', label = '카테고리' } = Astro.props;
+const isFilter = mode === 'filter';
+const currentValue = isFilter ? 'true' : 'page';
+---
+
+<nav class="category-chips" aria-label={label}>
+  <ul class="category-chips__list">
+    <li>
+      <a
+        class="chip"
+        href={routes.home()}
+        aria-current={active === undefined ? currentValue : undefined}
+        data-filter-category={isFilter ? '' : undefined}
+      >
+        전체
+        <span class="chip-count">{total}</span>
+      </a>
+    </li>
+    {
+      CATEGORIES.map((category) => (
+        <li>
+          <a
+            class="chip"
+            href={routes.category(category.id)}
+            aria-current={active === category.id ? currentValue : undefined}
+            data-filter-category={isFilter ? category.id : undefined}
+          >
+            <Icon name={category.icon} size={16} />
+            {category.label}
+            <span class="chip-count">{counts[category.id]}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .category-chips__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .category-chips .chip {
+    min-height: 36px;
+  }
+</style>
