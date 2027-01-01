@@ -49,6 +49,12 @@ export const CATEGORIES = [
     icon: 'palette',
   },
   {
+    id: 'infra',
+    label: '인프라·클라우드',
+    description: '쿠버네티스, 클라우드, 서버 운영에 쓰는 드라이버와 도구',
+    icon: 'server',
+  },
+  {
     id: 'etc',
     label: '기타',
     description: '어느 분류에도 속하지 않는 프로젝트',

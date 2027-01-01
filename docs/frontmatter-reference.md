@@ -67,11 +67,11 @@ summary: "터미널에 할 일을 한 줄로 적으면 마감일과 우선순위
 
 - **형식**: `src/data/categories.ts` 의 `CATEGORIES` 에 있는 id 중 하나.
 - **필수**: 예.
-- **현재 사용할 수 있는 값**: `game`, `web-app`, `agent`, `automation`, `cli-tool`, `data-ml`, `creative`, `etc`.
+- **현재 사용할 수 있는 값**: `game`, `web-app`, `agent`, `automation`, `cli-tool`, `data-ml`, `creative`, `infra`, `etc`.
 - **검증 오류**: 목록에 없는 값을 적으면 다음 메시지가 나옵니다.
 
   ```text
-  category: Invalid option: expected one of "game"|"web-app"|"agent"|"automation"|"cli-tool"|"data-ml"|"creative"|"etc"
+  category: Invalid option: expected one of "game"|"web-app"|"agent"|"automation"|"cli-tool"|"data-ml"|"creative"|"infra"|"etc"
   ```
 
 - **연관 규칙**: `game` 이면 [`play`](#play) 가 반드시 있어야 합니다.

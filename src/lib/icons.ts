@@ -16,6 +16,8 @@ export const ICONS = {
   chart: '<path d="M4 4v16h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
   palette:
     '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 2-.8 2-1.9 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h1.8a3.7 3.7 0 0 0 3.7-3.7C20.5 6.5 16.7 3.5 12 3.5Z"/><circle cx="8" cy="11" r="0.7" fill="currentColor"/><circle cx="10.5" cy="7.5" r="0.7" fill="currentColor"/><circle cx="15" cy="7.8" r="0.7" fill="currentColor"/>',
+  server:
+    '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/>',
   box: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5"/><path d="M12 12v9"/>',
 
   // UI icons

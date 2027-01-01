@@ -27,6 +27,7 @@
 | `cli-tool` | CLI·개발 도구 | 터미널 도구, 라이브러리, 개발 생산성 도구 | `terminal` |
 | `data-ml` | 데이터·ML | 데이터 분석, 시각화, 머신러닝 실험 | `chart` |
 | `creative` | 크리에이티브 | 그림, 음악, 글 등 창작 실험 | `palette` |
+| `infra` | 인프라·클라우드 | 쿠버네티스, 클라우드, 서버 운영에 쓰는 드라이버와 도구 | `server` |
 | `etc` | 기타 | 어느 분류에도 속하지 않는 프로젝트 | `box` |
 
 ## 카테고리 항목의 구성
@@ -129,7 +130,7 @@
 ```text
 [InvalidContentEntryDataError] projects → my-game data does not match collection schema.
 
-  category: Invalid option: expected one of "games"|"web-app"|"agent"|"automation"|"cli-tool"|"data-ml"|"creative"|"etc"
+  category: Invalid option: expected one of "games"|"web-app"|"agent"|"automation"|"cli-tool"|"data-ml"|"creative"|"infra"|"etc"
 ```
 
 로컬에서는 이전에 검증한 글의 결과가 캐시에 남아 있어서, 같은 문제가 `Unknown category id: game` 처럼 이전 id 를 알려 주는 다른 메시지로 나타날 수 있습니다. 원인과 해결 방법은 같습니다.
@@ -168,7 +169,7 @@
 
 ## 새 아이콘 추가하기
 
-`icon` 에는 `src/lib/icons.ts` 의 `ICONS` 에 있는 이름만 쓸 수 있습니다. 카테고리용으로 준비된 아이콘은 `gamepad`, `window`, `bot`, `workflow`, `terminal`, `chart`, `palette`, `box` 입니다.
+`icon` 에는 `src/lib/icons.ts` 의 `ICONS` 에 있는 이름만 쓸 수 있습니다. 카테고리용으로 준비된 아이콘은 `gamepad`, `window`, `bot`, `workflow`, `terminal`, `chart`, `palette`, `server`, `box` 입니다.
 
 새 아이콘이 필요하면 `ICONS` 에 항목을 추가합니다. 값은 24×24 `viewBox` 안에 그리는 SVG 의 안쪽 마크업이고, 선 색은 `stroke="currentColor"` 로 자동 지정됩니다.
 
