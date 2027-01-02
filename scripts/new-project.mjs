@@ -210,6 +210,12 @@ screenshots: []
 # 외부에 배포된 라이브 데모 주소 (선택)
 # demo: https://example.com/
 
+# 프로젝트를 이루는 기술 (선택). 저장소에서 확인되는 핵심 기술만 6~10개 적습니다.
+stack: []
+# stack:
+#   - TypeScript
+#   - React
+
 # 제작에 사용한 AI 도구 (선택)
 aiTools: []
 # aiTools:
@@ -461,7 +467,7 @@ function main() {
         `공개할 준비가 되면 draft: false 로 바꿉니다. (draft: true 는 상세 페이지와 목록에서만 빼 줍니다. public/games/${slug}/ 의 파일은 draft 와 상관없이 항상 배포되니, 공개하면 안 되는 빌드는 커밋하지 마세요)`,
       ]
     : [
-        `${show(join(projectDir, 'index.md'))} 에서 summary, tags, github, aiTools 를 채우고 본문(소개·설치·사용법)을 작성합니다.`,
+        `${show(join(projectDir, 'index.md'))} 에서 summary, tags, stack, github, aiTools 를 채우고 본문(소개·설치·사용법)을 작성합니다.`,
         'cover.svg 를 실제 화면 이미지로 교체합니다. (cover.png 로 바꾸면 cover 값도 함께 수정)',
         '스크린샷 파일을 같은 폴더에 넣고 screenshots 항목에 나열합니다.',
         'npm run dev 로 화면을 확인합니다.',

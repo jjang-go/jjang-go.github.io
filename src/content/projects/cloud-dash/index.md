@@ -24,6 +24,15 @@ screenshots:
   - src: ./shot-4.png
     caption: 경기가 끝나면 나오는 결과 화면입니다. 도착, 링, 중앙, 연속, 기술 점수를 합산해 종합 순위를 정합니다.
 github: https://github.com/jjang-go/cloud-dash
+stack:
+  - JavaScript
+  - WebGL
+  - Node.js
+  - React
+  - Vite
+  - Expo
+  - React Native
+  - Docker
 aiTools: []
 play:
   src: /games/cloud-dash/index.html

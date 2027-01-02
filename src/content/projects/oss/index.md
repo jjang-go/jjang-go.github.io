@@ -23,6 +23,17 @@ screenshots:
   - src: ./screenshot-4.png
     caption: oss tui 실행 화면입니다. reports/ 프리픽스로 들어가 i 키로 2026-q4.csv의 상세 정보를 조회한 상태이며, 화면의 객체는 데모 데이터입니다.
 github: https://github.com/jjang-go/oss
+stack:
+  - Go
+  - Cobra
+  - Bubble Tea
+  - Echo
+  - Wails
+  - React
+  - TypeScript
+  - Vite
+  - Tailwind CSS
+  - WebDAV
 aiTools:
   - Claude Code
   - Antigravity(agy)

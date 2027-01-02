@@ -20,6 +20,12 @@ screenshots:
   - src: ./screenshot-3.png
     caption: setup이 설치하는 항목을 프로젝트 저장소와 기기 전역으로 나누어 정리한 그림입니다. 일부 항목은 생략했습니다.
 github: https://github.com/jjang-go/dev-harness
+stack:
+  - Claude Code 플러그인
+  - Node.js
+  - Bash
+  - Git 훅
+  - gitleaks
 aiTools:
   - Claude Code
 ---

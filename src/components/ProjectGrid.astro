@@ -31,7 +31,7 @@ const sizes =
 function searchIndex(project: Project): string {
   const { data } = project;
   return normalizeSearchText(
-    [data.title, data.summary, getCategory(data.category).label, ...data.tags, ...data.aiTools].join(
+    [data.title, data.summary, getCategory(data.category).label, ...data.tags, ...data.stack, ...data.aiTools].join(
       ' ',
     ),
   );

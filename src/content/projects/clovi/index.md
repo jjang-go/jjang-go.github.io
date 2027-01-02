@@ -7,7 +7,6 @@ tags:
   - 거버넌스
   - OpenTelemetry
   - Grafana
-  - Node.js
 date: 2026-12-27
 featured: false
 draft: false
@@ -22,6 +21,14 @@ screenshots:
   - src: ./screenshot-4.png
     caption: 도구 사용 분포, 보안 레드플래그, 실패(추정) 명령 패널입니다. 가드 훅이 막은 sudo apt-get update 명령이 kind=blocked로 기록되어 있습니다.
 github: https://github.com/jjang-go/clovi
+stack:
+  - Node.js
+  - Claude Code 훅
+  - OpenTelemetry Collector
+  - Prometheus
+  - Loki
+  - Grafana
+  - MDM(Jamf·Intune)
 aiTools: []
 ---
 

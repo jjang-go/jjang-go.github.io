@@ -36,6 +36,21 @@ const category = getCategory(data.category);
   </div>
 
   {
+    data.stack.length > 0 && (
+      <div class="project-meta__row">
+        <dt>사용 기술</dt>
+        <dd>
+          <ul class="project-meta__list">
+            {data.stack.map((tech) => (
+              <li class="chip chip-sm">{tech}</li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    )
+  }
+
+  {
     data.aiTools.length > 0 && (
       <div class="project-meta__row">
         <dt>사용한 AI 도구</dt>

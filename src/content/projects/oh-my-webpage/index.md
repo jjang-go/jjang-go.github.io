@@ -4,11 +4,10 @@ summary: 개발이 진행 중인 프로젝트로, 내 컴퓨터에서 한 페이
 category: web-app
 tags:
   - 웹사이트 빌더
+  - 로컬 우선
   - React
-  - TypeScript
   - Codex CLI
   - Ollama
-  - 로컬 우선
 date: 2027-01-01
 featured: false
 draft: false
@@ -23,6 +22,17 @@ screenshots:
   - src: ./screenshot-4.png
     caption: 내보내기 화면입니다. 정적 사이트, 원본 코드, Docker Compose, Helm Chart 가운데 형식을 고르고 배포용 데이터베이스를 정한 뒤 ZIP으로 받습니다.
 github: https://github.com/jjang-go/oh-my-webpage
+stack:
+  - TypeScript
+  - React
+  - TanStack Store
+  - Zod
+  - Node.js
+  - Prisma
+  - SQLite
+  - PostgreSQL
+  - Docker Compose
+  - Helm
 aiTools:
   - Codex
 ---

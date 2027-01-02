@@ -46,6 +46,8 @@ const projects = defineCollection({
         github: webUrl.optional(),
         /** External live link. */
         demo: webUrl.optional(),
+        /** Technologies the project is built with, e.g. ["Go", "React"]. Shown on the detail page. */
+        stack: z.array(z.string()).default([]),
         /** e.g. ["Claude Code"] */
         aiTools: z.array(z.string()).default([]),
         /** Playable HTML5 bundle served from public/, e.g. "/games/my-game/index.html" */

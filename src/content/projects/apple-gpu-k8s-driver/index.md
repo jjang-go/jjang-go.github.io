@@ -22,6 +22,17 @@ screenshots:
   - src: ./screenshot-4.png
     caption: 예시 매니페스트 deploy/examples/pod-llama-rpc.yaml입니다. ResourceClaimTemplate으로 apple-gpu-rpc DeviceClass에 메모리 8Gi를 요청하고, Pod가 주입된 GGML_RPC_SERVERS를 llama-server에 넘깁니다.
 github: https://github.com/jjang-go/apple-gpu-k8s-driver
+stack:
+  - Go
+  - Kubernetes DRA
+  - client-go
+  - CDI
+  - Metal
+  - cgo
+  - launchd
+  - llama.cpp
+  - Helm
+  - k3d
 aiTools: []
 ---
 
